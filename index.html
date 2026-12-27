@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ことだま島のぼうけん</title>
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--ink:#2b2a4c;--paper:#fffaf0;--accent:#ff7a59;--teal:#1d8a8a}
+html,body{height:100%}
+body{font-family:"UD デジタル 教科書体 NK-R","UD Digi Kyokasho NK-R","Hiragino Maru Gothic ProN","BIZ UDPGothic",Meiryo,sans-serif;color:var(--ink);background:#cdeef0;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:3px solid var(--ink);border-radius:16px;background:var(--paper);padding:10px 18px;min-height:52px;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:focus-visible{outline:4px solid #ffc83d;outline-offset:2px}
+button.main{background:var(--accent);color:#fff;font-weight:bold;font-size:1.3rem}
+button:disabled{cursor:default}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:1200px;margin:auto}
+#bar{display:flex;gap:8px;padding:8px;flex-wrap:wrap;align-items:center}
+#bar b{flex:1;font-size:1.15rem;min-width:120px}
+#bar button{padding:4px 12px;min-height:44px;font-size:.95rem}
+#view{flex:1;min-height:0;overflow:auto;padding:8px;display:flex;flex-direction:column}
+.center{margin:auto;text-align:center;display:flex;flex-direction:column;gap:18px;align-items:center;width:100%}
+h1{font-size:clamp(2rem,7vw,4rem);color:var(--teal);text-shadow:0 3px 0 #fff}
+h2{font-size:1.6rem}
+.row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.card{width:190px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.card svg{width:130px;height:130px}
+.card small{font-size:.95rem}
+.unknown svg{filter:brightness(0);opacity:.25}
+.stages{display:grid;gap:12px;width:min(100%,640px)}
+.stages button{display:flex;align-items:center;gap:14px;text-align:left;font-size:1.25rem}
+.stages svg{width:60px;height:60px;flex:none}
+.stages span{flex:1}
+.stages button:disabled{opacity:.5}
+#mapwrap{flex:1;min-height:0;display:flex}
+#map{width:100%;height:100%}
+#hero{transition:transform .16s linear}
+.tile{cursor:pointer}
+#hint{text-align:center;font-size:1.1rem;padding:4px}
+#pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,58px);gap:6px;justify-content:center;padding:6px}
+#pad button{padding:0;font-size:1.4rem}
+#battle{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
+#arena{flex:1;min-height:170px;border-radius:22px;border:3px solid var(--ink);position:relative;overflow:hidden;display:flex;justify-content:space-between;padding:8px 5%}
+.fighter{width:44%;display:flex;flex-direction:column;align-items:center;min-height:0;z-index:1}
+.fighter.me{align-self:flex-end;height:88%}
+.fighter.foe{height:88%}
+.fighter>svg{flex:1;min-height:0;width:100%}
+.tag{background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:3px 12px;font-weight:bold;text-align:center}
+.hearts{color:#e0344f;letter-spacing:3px;font-size:1.3rem}
+.hearts i{color:#c9c4ba;font-style:normal}
+.atkR{animation:atkR .55s}.atkL{animation:atkL .55s}.hit{animation:hit .5s .3s}
+@keyframes atkR{50%{transform:translateX(45%) rotate(8deg)}}
+@keyframes atkL{50%{transform:translateX(-45%) rotate(-8deg)}}
+@keyframes hit{20%,60%{transform:translateX(12px);opacity:.3}40%,80%{transform:translateX(-12px);opacity:1}}
+@media(prefers-reduced-motion:reduce){.atkR,.atkL,.hit{animation-duration:.01s}#hero{transition:none}}
+#q{background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:10px;text-align:center;min-height:128px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+#q .big{font-size:clamp(2.2rem,7vw,3.4rem);font-weight:bold;line-height:1.2}
+#q .ok{color:#9aa}
+#q button{align-self:center}
+#choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-bottom:6px}
+#choices button{font-size:clamp(1.5rem,5vw,2.2rem);font-weight:bold;min-height:70px}
+#choices .good{background:#8fe0a0;opacity:1}
+#choices .bad{background:#ffb3a7}
+#dlg{position:fixed;inset:0;background:#2b2a4c88;display:none;align-items:flex-end;justify-content:center;padding:16px;z-index:9}
+#dlg.on{display:flex}
+#dlg>div{background:var(--paper);border:4px solid var(--ink);border-radius:22px;padding:18px;width:min(100%,760px);display:flex;gap:16px;align-items:center;font-size:1.35rem;line-height:1.7}
+#dlg svg{width:110px;height:110px;flex:none}
+#dlg p{flex:1}
+</style>
+</head>
+<body>
+<div id="app"><div id="bar"></div><div id="view"></div></div>
+<div id="dlg" role="dialog" aria-modal="true"><div><span id="dface"></span><p id="dtext"></p><button class="main" id="dnext">つぎへ</button></div></div>
+<script>
+"use strict";
+/* ===== もんだいデータ（ここを なおせば もんだいが かわります） =====
+   かきかた: 漢字+おくりがな:でる読み,ほかの読み（ほかの読みは まぎらわしい選択肢を さけるため） */
+const KANJI=[
+"一:いち,ひと,いっ,いつ 二:に,ふた 三:さん,み,みっ 四:よん,よ,し,よっ 五:ご,いつ 六:ろく,む,むっ,ろっ 七:なな,しち,なの 八:はち,や,やっ,よう 九:きゅう,く,ここの 十:じゅう,とお,じっ,と 日:ひ,にち,か,じつ,び 月:つき,げつ,がつ 山:やま,さん 川:かわ,せん 上:うえ,じょう,うわ,かみ,あ,のぼ 下:した,か,げ,しも,さ,くだ,お",
+"木:き,もく,ぼく,こ 林:はやし,りん 森:もり,しん 花:はな,か 草:くさ,そう 虫:むし,ちゅう 竹:たけ,ちく 犬:いぬ,けん 土:つち,ど,と 田:た,でん 村:むら,そん 空:そら,くう,あ,から 天:てん,あま,あめ 休む:やす,きゅう 立つ:た,りつ,りっ 大きい:おお,だい,たい",
+"水:みず,すい 貝:かい 雨:あめ,う,あま 石:いし,せき,しゃく 青い:あお,せい 白い:しろ,はく,しら,びゃく 小さい:ちい,こ,お,しょう 中:なか,ちゅう,じゅう 右:みぎ,う,ゆう 左:ひだり,さ 目:め,もく,ま 耳:みみ,じ 口:くち,こう,く 手:て,しゅ,た 足:あし,そく,た 人:ひと,じん,にん",
+"火:ひ,か,ほ 赤い:あか,せき,しゃく 金:きん,かね,こん,かな 力:ちから,りょく,りき 夕:ゆう,せき 車:くるま,しゃ 男:おとこ,だん,なん 女:おんな,じょ,にょ,め 子:こ,し,す 糸:いと,し 玉:たま,ぎょく 円:えん,まる 町:まち,ちょう 出る:で,しゅつ,だ,すい,しゅっ 入る:はい,にゅう,い 見る:み,けん",
+"王:おう 音:おと,おん,ね,いん 学ぶ:まな,がく,がっ 校:こう 字:じ,あざ 文:ぶん,もん,ふみ,も 本:ほん,もと 名:な,めい,みょう 年:とし,ねん 先:さき,せん 生きる:い,せい,しょう,う,は,き,なま 正しい:ただ,せい,しょう,まさ 早い:はや,そう,さっ 気:き,け 百:ひゃく 千:せん,ち"
+].map(parseK);
+const KANJI2=parseK("海:うみ,かい 星:ほし,せい 雪:ゆき,せつ 春:はる,しゅん 夏:なつ,か 秋:あき,しゅう 冬:ふゆ,とう 朝:あさ,ちょう 昼:ひる,ちゅう 夜:よる,や,よ 魚:さかな,うお,ぎょ 鳥:とり,ちょう 馬:うま,ば 牛:うし,ぎゅう 父:ちち,ふ 母:はは,ぼ 兄:あに,きょう 姉:あね,し 雲:くも,うん 風:かぜ,ふう,かざ");
+function parseK(s){return s.split(" ").map(e=>{const[w,r]=e.split(":");return{k:w[0],o:w.slice(1),r:r.split(",")}})}
+
+/* ===== ステージ =====  #かべ .みち S主人公 a,bてき Bボス Nかんばん */
+const STAGES=[
+{name:"はじまり村",math:["add2"],sky:"#bfe8ff",ground:"#cdea9d",wall:"#8ec665",foes:["bean","pot","robo"],
+ map:["############","#S..#....N.#","#.#.#.##.#.#","#...a..#...#","###.##.#.###","#....#...b.#","#.##...#..B#","############"],
+ intro:["ここは はじまり村。ケシケシだんが もじと すうじを けしてしまった！","もんだいに せいかいすると ワザが だせるよ。さあ、いこう！"],
+ sign:"たしざんは、一のくらいから けいさんしよう。10に なったら くりあがり！",end:"村の かんばんに もじが もどった！ みんな おおよろこび！"},
+{name:"ざわざわ森",math:["sub2"],sky:"#cfeccf",ground:"#b9d98a",wall:"#4f9a57",foes:["mush","leaf","tree"],
+ map:["############","#...#...#.B#","#.#...#...##","#.##.##.#..#","#..a..#.##.#","##.##...b..#","#S..N#.###.#","############"],
+ intro:["ざわざわ森に ついた。はっぱの おとが ざわざわ…。","もりの なかまたちも、もじを けされて こまっているみたい。"],
+ sign:"ひきざんで ひけないときは、となりから 10 かりてこよう！",end:"もりの きに なまえが もどった！ とりたちが うたいだした！"},
+{name:"きらきら海岸",math:["add3","sub3"],sky:"#a9e4f5",ground:"#fbe6ae",wall:"#4db8d8",foes:["shell","jelly","whale"],
+ map:["############","#S.#....#..#","#..#.##.a..#","##...#..##.#","#N.#...#...#","#..b.#...#.#","##...##.#.B#","############"],
+ intro:["うみだ！ すなはまが きらきら ひかっている。","おおきな かずの もんだいも でるよ。おちついて いこう！"],
+ sign:"3けたの けいさんも、くらいごとに わければ かんたん！",end:"なみの おとと いっしょに、かずが かえってきた！"},
+{name:"もくもく火山",math:["mul","div"],sky:"#ffd3b0",ground:"#e2b48c",wall:"#8f5a4a",foes:["rock","match","hippo"],
+ map:["############","#....#..a..#","#.##...##..#","#.#N.#....##","#...##.##..#","##.b...#.#.#","#S..#....#B#","############"],
+ intro:["もくもく火山は あつい！ けむりが もくもく。","ここでは かけざんと わりざんが でるよ！"],
+ sign:"わりざんは 九九で かんがえよう。12わる3は、3かける なにが 12？",end:"かざんが しずかになって、にじが かかった！"},
+{name:"ケシケシ城",math:["add2","sub2","add3","sub3","mul","div"],sky:"#d9ccf2",ground:"#c9bfe0",wall:"#6d5b98",foes:["crumb","ink","king"],
+ map:["############","#....B....N#","#.##.#.##..#","#..#...#..##","##.a.#...b.#","#..#.##.#..#","#.....S....#","############"],
+ intro:["ついに ケシケシ城！ もじを けした はんにんが ここに いる。","いままで おぼえた ことを ぜんぶ つかおう！"],
+ sign:"このさき ボス！ まちがえても だいじょうぶ。なんども ちょうせんしよう！",end:"ケシキング「ごめんね。ぼくだけ もじが よめなくて、さみしかったんだ…」"}];
+
+/* ===== オリジナルモンスター ===== */
+const eyes=(x,y,g,r=8)=>[x-g,x+g].map(c=>`<circle cx="${c}" cy="${y}" r="${r}" fill="#2b2a4c"/><circle cx="${c+r/3}" cy="${y-r/3}" r="${r/3}" fill="#fff"/>`).join("");
+const mouth=(x,y,w=10)=>`<path d="M${x-w} ${y}q${w} ${w} ${w*2} 0" fill="none"/>`;
+const cir=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const ell=(x,y,a,b,f)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"/>`;
+const pa=(d,f)=>`<path d="${d}" fill="${f}"/>`;
+const MON={
+mokorin:{n:"モコリン",w:"もこもこアタック",d:"くもの けの ヒツジ",s:()=>ell(75,172,10,16,"#6b5b95")+ell(125,172,10,16,"#6b5b95")+[[60,80],[95,60],[135,75],[155,110],[135,145],[95,155],[55,135],[45,105]].map(p=>cir(p[0],p[1],30,"#f4f8ff")).join("")+`<circle cx="100" cy="108" r="50" fill="#f4f8ff" stroke="none"/>`+ell(100,112,34,30,"#ffd9b8")+pa("M62 88q-24-6-26 14q14 10 28 2z","#b9a5e0")+pa("M138 88q24-6 26 14q-14 10-28 2z","#b9a5e0")+eyes(100,108,14)+mouth(100,122)},
+kantera:{n:"カンテラ丸",w:"ぴかぴかビーム",d:"おなかが ひかる カメ",s:()=>ell(60,165,18,14,"#5fb89a")+ell(140,165,18,14,"#5fb89a")+pa("M35 150q0-85 65-85t65 85z","#3f6fa8")+`<rect x="68" y="98" width="64" height="58" rx="14" fill="#ffe47a"/>`+pa("M100 108q18 20 0 38q-18-18 0-38z","#ff9d3c")+cir(100,52,32,"#7bd0b0")+eyes(100,50,13)+mouth(100,64)+pa("M88 22q12-18 24 0","none")},
+dongura:{n:"ドングラ",w:"ころころドリル",d:"どんぐりぼうしの モグラ",s:()=>ell(100,130,54,50,"#a9785a")+ell(100,142,32,30,"#f1d5b5")+pa("M46 140l-22 14l26 10z","#ffb6a0")+pa("M154 140l22 14l-26 10z","#ffb6a0")+pa("M40 95q5-55 60-58q55 3 60 58q-60 18-120 0z","#7a9a3c")+pa("M94 38q0-20 14-22l4 8q-8 4-6 14z","#5d4632")+eyes(100,114,20,7)+ell(100,126,10,7,"#ff8fa0")+mouth(100,138)},
+bean:{n:"ハネマメ",d:"そらを とびたい まめ",s:()=>pa("M50 100q-45-40-34 20q14 20 40 10z","#fff3b8")+pa("M150 100q45-40 34 20q-14 20-40 10z","#fff3b8")+pa("M100 40q55 5 50 65t-50 65q-55-5-50-65t50-65z","#8fce5a")+pa("M100 40q-4-24 20-26q2 20-20 26z","#4f9a57")+eyes(100,98,18)+mouth(100,118)},
+pot:{n:"ツボネコ",d:"ツボから でてこない ネコ",s:()=>pa("M58 72l4-46l28 22h20l28-22l4 46z","#f7b267")+cir(100,74,40,"#f7b267")+pa("M52 100h96q30 40-14 78h-68q-44-38-14-78z","#6d8fc7")+`<rect x="46" y="92" width="108" height="16" rx="8" fill="#4e6ca0"/>`+pa("M62 138l14-12l14 12l14-12l14 12l14-12","none")+eyes(100,68,15)+mouth(100,80,7)},
+robo:{n:"ガラクタン",d:"がらくたで できた ロボ",s:()=>`<rect x="42" y="92" width="116" height="74" rx="10" fill="#b0b8c4"/><rect x="58" y="34" width="84" height="56" rx="12" fill="#e4a04f"/>`+cir(82,62,16,"#fff")+cir(120,62,10,"#fff")+cir(84,62,7,"#2b2a4c")+cir(120,62,4,"#2b2a4c")+pa("M42 108l-26 26l12 10l22-20z","#7d8796")+pa("M158 108l26 26l-12 10l-22-20z","#7d8796")+cir(76,128,16,"#ffd84f")+`<rect x="102" y="114" width="40" height="28" fill="#5fc7c0"/><path d="M100 34v-20"/>`+cir(100,12,7,"#e0344f")+`<rect x="58" y="166" width="24" height="18" fill="#7d8796"/><rect x="118" y="166" width="24" height="18" fill="#7d8796"/>`},
+mush:{n:"キノッポ",d:"せのびが すきな キノコ",s:()=>`<rect x="72" y="70" width="56" height="112" rx="26" fill="#fff0d6"/>`+pa("M30 82q8-62 70-62t70 62q-70 20-140 0z","#c85c8e")+cir(70,56,10,"#ffe3ef")+cir(108,40,9,"#ffe3ef")+cir(138,64,11,"#ffe3ef")+eyes(100,116,13)+mouth(100,132)},
+leaf:{n:"ハバチン",d:"はっぱの はねの ハチ",s:()=>pa("M90 80q-60-60-74-10q10 40 74 26z","#7fc56a")+pa("M110 80q60-60 74-10q-10 40-74 26z","#7fc56a")+ell(100,120,38,52,"#ffcf4a")+pa("M64 128h72l-6 18h-60z","#6b4a2f")+pa("M92 170l8 20l8-20z","#6b4a2f")+eyes(100,98,14)+mouth(100,111,7)+pa("M88 70q-4-22-18-24M112 70q4-22 18-24","none")},
+tree:{n:"ネボウッド",d:"おひるねだいすきな き",s:()=>pa("M62 184q14-40 6-84h64q-8 44 6 84z","#94694a")+[[58,70],[100,46],[142,70],[80,92],[122,92]].map(p=>cir(p[0],p[1],36,"#5aa860")).join("")+pa("M80 138q8 8 16 0M106 138q8 8 16 0","none")+ell(101,160,8,9,"#5d3a2a")+pa("M150 24h18l-18 18h18","none")},
+shell:{n:"カイガラボウ",d:"かいがらを かぶった ぼうや",s:()=>ell(100,142,40,38,"#ffd2b0")+pa("M28 120q10-90 72-92q62 2 72 92q-18 14-36 2q-18 14-36 0q-18 14-36 0q-18 12-36-2z","#ff9fae")+pa("M100 30v90M66 44l-4 76M134 44l4 76","none")+eyes(100,142,15)+mouth(100,158)},
+jelly:{n:"クラゲンチョ",d:"かさみたいな クラゲ",s:()=>pa("M62 100q-14 40 4 80M88 106q-10 40 0 80M112 106q10 40 0 80M138 100q14 40-4 80","none")+pa("M34 106q0-80 66-80t66 80q-16 14-33 0q-16 14-33 0q-16 14-33 0q-16 14-33 0z","#b79af0")+eyes(100,76,18)+mouth(100,92)},
+whale:{n:"ザブクジラ",d:"おおなみを おこす クジラ",s:()=>pa("M14 112q10-62 86-62q56 0 66 52q18-4 16-34q18 14 10 40q-10 24-30 28q-20 40-76 40q-68 0-72-64z","#3f7fbf")+pa("M22 132q50 24 118 14q-24 28-60 28q-48 0-58-42z","#eaf6ff")+eyes(66,102,24,7)+pa("M84 48q-4-20-22-22M88 48q4-22 24-22","none")},
+rock:{n:"アチチイシ",d:"あつあつの いし",s:()=>pa("M36 150l-8-46l34-52l58-10l46 40l8 58l-40 28h-70z","#7d6a70")+pa("M62 52l14 30l-18 22M166 82l-28 12l8 30","none")+eyes(100,108,20)+pa("M84 134l10-8l10 8l10-8l10 8","none")+pa("M90 34q-10-14 4-26q2 12 12 14q4 10-6 14z","#ff8a3c")},
+match:{n:"マッチボウ",d:"ひが ついた マッチ",s:()=>`<rect x="78" y="78" width="44" height="106" rx="10" fill="#f3d9a4"/>`+pa("M100 8q44 40 30 78q-30 22-60 0q-12-40 30-78z","#ff6a3c")+pa("M100 42q20 22 12 42q-12 8-24 0q-8-20 12-42z","#ffd84f")+eyes(100,112,11,7)+mouth(100,128,7)+pa("M78 140l-26-14M122 140l26-14","none")},
+hippo:{n:"フンカバ",d:"せなかが かざんの カバ",s:()=>pa("M62 70l20-44h42l22 44z","#8f5a4a")+pa("M82 26h42l-6 18l-10-8l-10 12l-10-10z","#ff7a3c")+ell(104,118,70,56,"#b58ac0")+ell(100,142,50,32,"#d3b0da")+cir(82,132,5,"#6b4a78")+cir(118,132,5,"#6b4a78")+eyes(100,96,24)+mouth(100,152,18)+`<rect x="54" y="164" width="24" height="22" rx="8" fill="#b58ac0"/><rect x="130" y="164" width="24" height="22" rx="8" fill="#b58ac0"/>`},
+crumb:{n:"ケシカスン",d:"けしかすの かたまり",s:()=>pa("M40 150q-24-30 14-44q-10-40 40-40q50-20 58 24q40 12 16 48q-6 36-60 32q-50 6-68-20z","#9a96a8")+pa("M52 60l-16-12M156 62l18-14M100 48v-18","none")+eyes(100,112,18)+mouth(100,134)},
+ink:{n:"インクロン",d:"なんでも くろく ぬる",s:()=>pa("M100 16q56 70 56 108q10 30 26 40q-40 22-82 16q-42 6-82-16q16-10 26-40q0-38 56-108z","#4a4a80")+cir(80,112,17,"#fff")+cir(120,112,17,"#fff")+cir(82,114,7,"#2b2a4c")+cir(118,114,7,"#2b2a4c")+`<path d="M86 144q14 12 28 0" fill="none" stroke="#fff"/>`},
+king:{n:"ケシキング",d:"ケシケシだんの おうさま",s:()=>pa("M30 90l-10 84h160l-10-84z","#8d3f6b")+`<rect x="52" y="54" width="96" height="116" rx="16" fill="#fdfdfd"/><rect x="48" y="104" width="104" height="68" rx="6" fill="#4f7fd0"/>`+pa("M56 56l-6-42l28 20l22-26l22 26l28-20l-6 42z","#ffc83d")+eyes(100,82,20)+pa("M66 70l18 5M134 70l-18 5","none")+mouth(100,94,8)+cir(100,138,14,"#ffc83d")},
+hero:{n:"きみ",s:()=>`<rect x="74" y="146" width="18" height="38" fill="#3f4f7f"/><rect x="108" y="146" width="18" height="38" fill="#3f4f7f"/>`+pa("M60 158l10-54h60l10 54z","#ff9b42")+pa("M66 108q34 18 68 0l-2 14q-32 14-64 0z","#1d8a8a")+cir(100,70,40,"#ffdcb8")+pa("M58 70q-4-50 42-50t42 50q-20-22-40-20q-26 0-44 20z","#6b4632")+pa("M100 20q-8-14 6-16","none")+eyes(100,76,15,6)+mouth(100,90,8)}
+};
+const svg=(id,attr="")=>`<svg viewBox="0 0 200 200" ${attr} role="img" aria-label="${MON[id].n}"><g stroke="#2b2a4c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${MON[id].s()}</g></svg>`;
+const PARTNERS=["mokorin","kantera","dongura"];
+
+/* ===== ほぞん・おと ===== */
+const KEY="kotodama-save";
+const fresh=()=>({partner:null,cleared:0,friends:[],beat:{},review:[],mode:"tap",sound:true,voice:true});
+let S=fresh();
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let ac;
+function beep(notes,type="triangle"){
+  if(!S.sound)return;
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+  notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch(e){}
+}
+function say(t){if(!window.speechSynthesis)return;speechSynthesis.cancel();if(!S.voice)return;const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";u.rate=.95;speechSynthesis.speak(u)}
+
+/* ===== もんだい ===== */
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[R(0,a.length-1)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+function mathQ(type){
+  let a,b,ans,op,word,near=[1,-1,10,-10,2,-2];
+  if(type==="add2"){do{a=R(11,79);b=R(11,79)}while(a+b>99);ans=a+b;op="＋";word="たす"}
+  else if(type==="sub2"){do{a=R(21,99);b=R(11,89)}while(a-b<2);ans=a-b;op="－";word="ひく"}
+  else if(type==="add3"||type==="sub3"){
+    const x=[],y=[],add=type==="add3";
+    for(let i=0;i<3;i++){const lo=i?0:1;if(add){x[i]=R(lo,9-lo);y[i]=R(lo,9-x[i])}else{x[i]=R(i?0:2,9);y[i]=R(lo,i?x[i]:x[i]-1)}}
+    a=+x.join("");b=+y.join("");ans=add?a+b:a-b;op=add?"＋":"－";word=add?"たす":"ひく";near=[1,-1,10,-10,100,-100]}
+  else if(type==="mul"){a=R(2,9);b=R(2,9);ans=a*b;op="×";word="かける";near=[a,-a,b,-b,1,-1,2]}
+  else{do{b=R(2,9);ans=R(2,9);a=b*ans}while(a<10);op="÷";word="わる";near=[1,-1,2,-2,3]}
+  const wrong=new Set();
+  for(const n of shuffle(near)){const v=ans+n;if(v>0&&wrong.size<3)wrong.add(v)}
+  for(let n=3;wrong.size<3;n++)wrong.add(ans+n);
+  return{type,a,b,small:"こたえは どれ？",big:`${a} ${op} ${b}`,read:`${a} ${word} ${b} は？`,ans:String(ans),opts:shuffle([ans,...wrong].map(String))};
+}
+function kanjiQ(e,pool){
+  const paren=e.o?`<span class="ok">（${e.o}）</span>`:"";
+  const others=shuffle(pool).filter(x=>x.k!==e.k);
+  if(Math.random()<.5){
+    const w=new Set();for(const x of others)if(w.size<3&&!e.r.includes(x.r[0]))w.add(x.r[0]);
+    return{type:"yomi",k:e.k,small:e.o?"かんじの ぶぶんの よみかたは？":"この かんじの よみかたは？",big:e.k+paren,read:"この かんじの よみかたは？",ans:e.r[0],opts:shuffle([e.r[0],...w])};
+  }
+  const w=others.filter(x=>!x.r.includes(e.r[0])).slice(0,3).map(x=>x.k);
+  return{type:"kaki",k:e.k,small:"かんじは どれ？",big:e.r[0]+paren,read:`${e.r[0]+e.o}、の かんじは どれ？`,ans:e.k,opts:shuffle([e.k,...w])};
+}
+function makeQ(st,boss,kind){
+  if(kind==="math")return mathQ(pick(STAGES[st].math));
+  const old=KANJI.slice(0,st).flat();
+  if(boss&&st>=2&&Math.random()<.3)return kanjiQ(pick(KANJI2),KANJI2);
+  const src=old.length&&Math.random()<(st===4?.6:.25)?old:KANJI[st];
+  return kanjiQ(pick(src),KANJI[st].concat(old));
+}
+
+/* ===== がめん ===== */
+const $=s=>document.querySelector(s),view=$("#view");
+let scene="title",st=0,hero,walk=0,B=null,busy=false;
+function bar(title,btns=[]){
+  const b=$("#bar");b.innerHTML=`<b>${title}</b>`;
+  btns.concat([[S.sound?"🔊 おと":"🔇 おと",()=>{S.sound=!S.sound;save();bar(title,btns)}],[S.voice?"🗣 よみあげ：あり":"🗣 よみあげ：なし",()=>{S.voice=!S.voice;save();say("");bar(title,btns)}]])
+  .forEach(([t,f])=>{const e=document.createElement("button");e.textContent=t;e.onclick=f;b.append(e)});
+}
+function talk(lines,face,done){
+  busy=true;let i=0;const d=$("#dlg");$("#dface").innerHTML=svg(face);
+  const show=()=>{$("#dtext").textContent=lines[i];say(lines[i])};
+  $("#dnext").onclick=()=>{beep([520]);if(++i<lines.length)show();else{d.classList.remove("on");busy=false;say("");done&&done()}};
+  d.classList.add("on");show();$("#dnext").focus();
+}
+function title(){
+  scene="title";bar("");
+  view.innerHTML=`<div class="center"><h1>ことだま島の<br>ぼうけん</h1><div class="row">${PARTNERS.map(p=>svg(p,'width="120" height="120"')).join("")}</div><div class="row">${S.partner?'<button class="main" id="go">つづきから</button><button id="new">はじめから</button>':'<button class="main" id="go">ぼうけんに でかける</button>'}</div></div>`;
+  $("#go").onclick=()=>{beep([520,660,780]);S.partner?world():opening()};
+  if($("#new"))$("#new").onclick=()=>{if(confirm("いままでの きろくを けして、はじめから あそぶ？")){S=Object.assign(fresh(),{mode:S.mode,sound:S.sound,voice:S.voice});save();opening()}};
+}
+function opening(){talk(["ここは ことだま島。もじと すうじの ちからで みんな なかよく くらしていた。","ところが あるひ、ケシケシだんが 島じゅうの もじと すうじを けしてしまった！","とりもどせるのは きみだけ。いっしょに いく あいぼうを えらぼう！"],"hero",choose)}
+function choose(){
+  scene="choose";bar("あいぼうを えらぼう");
+  view.innerHTML=`<div class="center"><h2>だれと いく？</h2><div class="row">${PARTNERS.map(p=>`<button class="card" data-p="${p}">${svg(p)}<b>${MON[p].n}</b><small>${MON[p].d}</small></button>`).join("")}</div></div>`;
+  view.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{S.partner=b.dataset.p;if(!S.friends.includes(S.partner))S.friends.push(S.partner);save();beep([520,660,780,1040]);talk([`${MON[S.partner].n}が あいぼうに なった！ よろしくね！`],S.partner,world)});
+}
+function world(){
+  scene="world";walk++;B=null;
+  bar("ことだま島 ちず",[["📖 ずかん",dex],["🤝 あいぼう",choose]]);
+  view.innerHTML=`<div class="center"><h2>どこへ いく？</h2><div class="stages">${STAGES.map((s,i)=>`<button data-s="${i}" ${i>S.cleared?"disabled":""} style="background:${s.sky}">${svg(s.foes[2])}<span>${i+1}. ${s.name}</span>${i<S.cleared?"⭐":i>S.cleared?"🔒":"▶"}</button>`).join("")}</div></div>`;
+  view.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{st=+b.dataset.s;beep([520,660]);hero=find("S");stage();if(!(S.beat[st]||[]).length)talk(STAGES[st].intro,S.partner)});
+}
+function dex(){
+  scene="dex";const ids=Object.keys(MON).filter(m=>m!=="hero"),n=ids.filter(m=>S.friends.includes(m)).length;
+  bar(`ずかん ${n} / ${ids.length}`,[["← もどる",world]]);
+  view.innerHTML=`<div class="row">${ids.map(m=>{const h=S.friends.includes(m);return`<div class="card ${h?"":"unknown"}">${svg(m)}<b>${h?MON[m].n:"？？？"}</b><small>${h?MON[m].d:""}</small></div>`}).join("")}</div>`;
+}
+
+/* ===== マップ ===== */
+const find=c=>{const m=STAGES[st].map;for(let y=0;y<8;y++){const x=m[y].indexOf(c);if(x>=0)return{x,y}}};
+function cell(x,y){const c=(STAGES[st].map[y]||"")[x]||"#";return"abB".includes(c)&&(S.beat[st]||[]).includes(c)?".":c}
+const solid=c=>"#abBN".includes(c);
+function path(from,to){ // さいごのマスだけは てき・かんばんでも よい
+  const q=[from],prev={[from.x+","+from.y]:null};
+  while(q.length){const p=q.shift();if(p.x===to.x&&p.y===to.y){const r=[];let k=p;while(prev[k.x+","+k.y]){r.unshift(k);k=prev[k.x+","+k.y]}return r}
+    for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const n={x:p.x+dx,y:p.y+dy},key=n.x+","+n.y,c=cell(n.x,n.y);
+      if(key in prev||c==="#"||solid(c)&&!(n.x===to.x&&n.y===to.y))continue;prev[key]=p;q.push(n)}}
+  return null}
+function decor(i,x,y){const X=x*64,Y=y*64;return[
+ `<circle cx="${X+32}" cy="${Y+28}" r="20" fill="#5fa04a"/><circle cx="${X+26}" cy="${Y+22}" r="4" fill="#ffd1dc"/><circle cx="${X+40}" cy="${Y+32}" r="4" fill="#ffd1dc"/>`,
+ `<rect x="${X+27}" y="${Y+40}" width="10" height="18" fill="#7a5638"/><path d="M${X+32} ${Y+4}l24 40h-48z" fill="#2f7a45"/>`,
+ `<path d="M${X+10} ${Y+26}q11-12 22 0t22 0M${X+10} ${Y+44}q11-12 22 0t22 0" fill="none" stroke="#d8f5ff" stroke-width="4"/>`,
+ `<path d="M${X+6} ${Y+56}l18-42h14l20 42z" fill="#6b3f36"/><path d="M${X+24} ${Y+14}h14l-3 12h-9z" fill="#ff8a3c"/>`,
+ `<path d="M${X+4} ${Y+20}h56M${X+4} ${Y+42}h56M${X+32} ${Y+2}v18M${X+18} ${Y+20}v22M${X+46} ${Y+20}v22M${X+32} ${Y+42}v18" stroke="#53427a" stroke-width="3"/>`][i]}
+function stage(){
+  scene="map";B=null;const s=STAGES[st];
+  bar(`${st+1}. ${s.name}`,[["🗺 ちず",world],[S.mode==="tap"?"👆 タップいどう":"🎮 じゅうじキー",()=>{walk++;S.mode=S.mode==="tap"?"pad":"tap";save();stage()}]]);
+  let g="";
+  for(let y=0;y<8;y++)for(let x=0;x<12;x++){const c=cell(x,y),X=x*64,Y=y*64;
+    g+=`<g class="tile" data-x="${x}" data-y="${y}"><rect x="${X}" y="${Y}" width="64.5" height="64.5" fill="${c==="#"?s.wall:s.ground}"/>`;
+    if(c==="#")g+=decor(st,x,y);
+    if(c==="N")g+=`<rect x="${X+28}" y="${Y+30}" width="8" height="30" fill="#7a5638"/><rect x="${X+8}" y="${Y+8}" width="48" height="28" rx="5" fill="#f3d9a4" stroke="#2b2a4c" stroke-width="3"/><path d="M${X+16} ${Y+18}h32M${X+16} ${Y+27}h22" stroke="#2b2a4c" stroke-width="3"/>`;
+    const f="abB".indexOf(c);if(f>=0)g+=svg(s.foes[f],`x="${X-(f===2?6:0)}" y="${Y-(f===2?12:0)}" width="${f===2?76:64}" height="${f===2?76:64}"`);
+    g+="</g>"}
+  view.innerHTML=`<div id="mapwrap"><svg id="map" viewBox="0 0 768 512">${g}<g id="hero" pointer-events="none">${svg("hero",'x="0" y="-6" width="64" height="64"')}</g></svg></div>
+  <p id="hint">${S.mode==="tap"?"いきたい ばしょや モンスターを タップしよう":"やじるしで あるこう（キーボードの ← ↑ ↓ → も つかえるよ）"}</p>
+  ${S.mode==="pad"?'<div id="pad"><i></i><button data-d="0,-1" aria-label="うえ">▲</button><i></i><button data-d="-1,0" aria-label="ひだり">◀</button><button data-d="0,1" aria-label="した">▼</button><button data-d="1,0" aria-label="みぎ">▶</button></div>':""}`;
+  place();
+  if(S.mode==="tap")view.querySelectorAll(".tile").forEach(t=>t.onclick=()=>go({x:+t.dataset.x,y:+t.dataset.y}));
+  view.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const[a,c]=b.dataset.d.split(",").map(Number);step(hero.x+a,hero.y+c)});
+}
+const place=()=>{const h=$("#hero");if(h)h.style.transform=`translate(${hero.x*64}px,${hero.y*64}px)`};
+function step(x,y){ // すすめたら true
+  if(busy||scene!=="map")return false;const c=cell(x,y);
+  if(c==="#")return false;
+  if(c==="N"){talk([STAGES[st].sign],S.partner);return false}
+  if("abB".includes(c)){
+    if(c==="B"&&(S.beat[st]||[]).length<2){talk(["ボスだ！ さきに ほかの モンスター 2ひきに かとう！"],S.partner);return false}
+    battle(c);return false}
+  hero={x,y};place();return true}
+function go(to){
+  if(busy)return;const p=path(hero,to),id=++walk;if(!p)return;
+  const next=()=>{if(id!==walk||!p.length||scene!=="map")return;const n=p.shift();if(step(n.x,n.y))setTimeout(next,170)};next()}
+
+/* ===== バトル ===== */
+const hearts=n=>"♥".repeat(n)+"<i>"+"♥".repeat(3-n)+"</i>";
+function battle(c){
+  walk++;scene="battle";const s=STAGES[st],foe=s.foes["abB".indexOf(c)];
+  B={c,foe,eh:3,ph:3,n:R(0,1),lock:false};
+  bar(c==="B"?"ボスバトル！":"バトル！",[["← にげる",stage]]);
+  view.innerHTML=`<div id="battle"><div id="arena" style="background:linear-gradient(${s.sky} 55%,${s.ground} 55%)"><div class="fighter me"><div class="tag">${MON[S.partner].n}<div class="hearts" id="ph"></div></div>${svg(S.partner,'id="me"')}</div><div class="fighter foe"><div class="tag">${MON[foe].n}<div class="hearts" id="eh"></div></div>${svg(foe,'id="foe"')}</div></div><div id="q" aria-live="polite"></div><div id="choices"></div></div>`;
+  beep([330,440,330,550],"square");ask();
+}
+function ask(){
+  const boss=B.c==="B";$("#ph").innerHTML=hearts(B.ph);$("#eh").innerHTML=hearts(B.eh);
+  // まちがえた もんだいは 2もん いじょう あけて もう一度
+  const r=S.review.findIndex(q=>q.st<=st&&(q.wait=(q.wait||0)-1)<0);
+  B.q=r>=0?S.review.splice(r,1)[0]:makeQ(st,boss,B.n++%2?"math":"kanji");
+  B.q.opts=shuffle(B.q.opts);save();B.lock=false;
+  $("#q").innerHTML=`<div>${r>=0?"🔁 もういちど！ ":""}${B.q.small}</div><div class="big">${B.q.big}</div>`;
+  $("#choices").innerHTML="";
+  B.q.opts.forEach(o=>{const b=document.createElement("button");b.textContent=o;b.onclick=()=>answer(o,b);$("#choices").append(b)});
+  say(B.q.read);
+}
+function anim(sel,cls){const e=$(sel);e.classList.remove(cls);void e.getBoundingClientRect();e.classList.add(cls)}
+function answer(o,btn){
+  if(B.lock)return;B.lock=true;const b=B,q=b.q,ok=o===q.ans,later=(f,t)=>setTimeout(()=>{if(B===b)f()},t);
+  $("#choices").querySelectorAll("button").forEach(x=>{x.disabled=true;if(x.textContent===q.ans)x.classList.add("good")});
+  if(ok){
+    b.eh--;anim("#me","atkR");anim("#foe","hit");beep([660,880,1100]);
+    const m=`せいかい！ ${MON[S.partner].n}の ${MON[S.partner].w}！`;$("#q").innerHTML=`<h2>${m}</h2>`;$("#eh").innerHTML=hearts(b.eh);say(m);
+    later(b.eh?ask:win,2300);
+  }else{
+    btn.classList.add("bad");b.ph--;anim("#foe","atkL");anim("#me","hit");beep([260,200],"sawtooth");
+    S.review.push(Object.assign({},q,{st,wait:2}));save();$("#ph").innerHTML=hearts(b.ph);
+    $("#q").innerHTML=`<div>おしい！ ${MON[b.foe].n}の こうげき！</div><div class="big">${q.big} → ${q.ans}</div><button class="main" id="nx">つぎへ</button>`;
+    say(`おしい！ こたえは ${q.ans}`);
+    $("#nx").onclick=()=>{if(B===b)b.ph?ask():lose()};$("#nx").focus();
+  }
+}
+function lose(){const c=B.c;talk([`${MON[S.partner].n}は つかれちゃった。でも だいじょうぶ、すこし やすめば げんきに なるよ！`,"もういっかい ちょうせんだ！"],S.partner,()=>battle(c))}
+function win(){
+  const{c,foe}=B,isNew=!S.friends.includes(foe);beep([520,660,780,1040,1300]);
+  (S.beat[st]=S.beat[st]||[]).push(c);if(isNew)S.friends.push(foe);
+  const first=c==="B"&&S.cleared===st;
+  if(c==="B"){S.beat[st]=[];S.cleared=Math.max(S.cleared,st+1)}
+  save();
+  const lines=[`やった！ ${MON[foe].n}に かった！`];
+  if(c==="B")lines.push(STAGES[st].end);
+  if(isNew)lines.push(`${MON[foe].n}が なかまに なった！ ずかんに のったよ。`);
+  if(first&&st<4)lines.push(`ことだまの カケラを てにいれた！ つぎは ${STAGES[st+1].name}だ！`);
+  talk(lines,foe,c!=="B"?stage:st===4?ending:world);
+}
+function ending(){
+  scene="end";B=null;bar("おめでとう！");
+  view.innerHTML=`<div class="center"><h1>おめでとう！</h1><h2>島に もじと すうじが もどった！</h2><div class="row">${[S.partner,"hero","king"].map(m=>svg(m,'width="140" height="140"')).join("")}</div><p style="font-size:1.3rem;line-height:1.8">ケシキングも ともだちに なって、<br>みんなで もじの べんきょうを はじめたよ。</p><button class="main" id="ok">ちずへ もどる</button></div>`;
+  say("おめでとう！ 島に もじと すうじが もどった！");$("#ok").onclick=world;
+}
+addEventListener("keydown",e=>{
+  if(busy)return;const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+  if(d&&scene==="map"&&S.mode==="pad"){e.preventDefault();step(hero.x+d[0],hero.y+d[1])}
+  if(scene==="battle"&&/^[1-4]$/.test(e.key)){const b=$("#choices").children[e.key-1];if(b&&!b.disabled)b.click()}
+});
+title();
+</script>
+</body>
+</html>
