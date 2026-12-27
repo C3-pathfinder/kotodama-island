@@ -99,3 +99,16 @@ img,.chr{image-rendering:pixelated}
 #q,.panel,.card,.node{border:4px solid #3a4a78;border-radius:12px}
 .panel{box-shadow:0 0 0 4px #fff,0 14px 30px #2b204a80}
 button{border-radius:12px}
+
+/* しんか */
+.card img,#dface img,.row>img{object-fit:contain;object-position:center bottom}
+#evo{position:relative;width:min(56vw,46vh);height:min(56vw,46vh);margin-bottom:16vh}
+#evo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;image-rendering:pixelated}
+#evo i{position:absolute;inset:-25%;border-radius:50%;background:radial-gradient(#fff,#fff6b0 35%,#fff0 70%);opacity:.35}
+#evo .to{opacity:0}
+#evo.go i{animation:evoG 4.2s forwards}#evo.go .from{animation:evoA 4.2s forwards}#evo.go .to{animation:evoB 4.2s forwards}
+@keyframes evoG{70%{opacity:1;transform:scale(1.25)}100%{opacity:.6}}
+@keyframes evoA{0%{filter:none}25%,100%{filter:brightness(0) invert(1)}25%{opacity:1}35%{opacity:0}45%{opacity:1}55%{opacity:0}62%{opacity:1}69%,100%{opacity:0}}
+@keyframes evoB{0%,30%{opacity:0;filter:brightness(0) invert(1)}35%{opacity:1}45%{opacity:0}55%{opacity:1}62%{opacity:0}69%{opacity:1}80%{opacity:1;filter:brightness(0) invert(1)}100%{opacity:1;filter:none}}
+.card small,.card b,#dtext{word-break:keep-all;overflow-wrap:anywhere}
+#evo.done .from{opacity:0}#evo.done .to{opacity:1}#evo.done i{opacity:.6}

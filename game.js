@@ -30,14 +30,17 @@ const STAGES=[
  sign:"このさき ボス！ まちがえても だいじょうぶ。なんども ちょうせんしよう！",end:"ケシキング「ごめんね。ぼくだけ もじが よめなくて、さみしかったんだ…」"}];
 
 const MON={
-mokorin:{n:"モコリン",w:"もこもこアタック",d:"ふわふわの けの ヒツジ"},
-kantera:{n:"カンテラ丸",w:"ぴかぴかビーム",d:"のんびりやの カメ"},
-dongura:{n:"ドングラ",w:"ころころドリル",d:"せなかが ちくちく ハリネズミ"},
-bean:{n:"ピヨタマ",d:"うまれたての げんきな ヒヨコ"},pot:{n:"ニャンゴロ",d:"おひるねが すきな ネコ"},robo:{n:"ガラクタン",d:"むかしの がらくた ロボット"},
-mush:{n:"フクロン",d:"よるも めが ぱっちり"},leaf:{n:"ハバチン",d:"はちみつが だいすき"},tree:{n:"ネボグマ",d:"いつも ねぼうする クマ"},
-shell:{n:"チョキガニン",d:"じゃんけんは いつも チョキ"},jelly:{n:"クラゲンチョ",d:"うみの なかを ふわふわ"},whale:{n:"ザブクジラ",d:"おおきな しおを ふきあげる"},
-rock:{n:"ドスコイノシ",d:"まっすぐ はしる イノシシ"},match:{n:"コウモリン",d:"さかさまで ねむる"},hippo:{n:"モクドラゴ",d:"かざんに すむ りゅう"},
-crumb:{n:"オバケシ",d:"おどかすのが すき"},ink:{n:"ピコピコン",d:"そらから きた ふしぎな こ"},rabbit:{n:"ピョンタロ",d:"たかく ジャンプする ウサギ"},frog:{n:"ゲコスケ",d:"うたが だいすきな カエル"},squirrel:{n:"ドングリス",d:"どんぐりを あつめる リス"},fox:{n:"コンキチ",d:"いたずらずきな キツネ"},penguin:{n:"ペタペン",d:"ペタペタ あるく ペンギン"},octo:{n:"スミタコン",d:"8ぽんあしで おどる タコ"},dino:{n:"クビナガン",d:"とおくまで みえる きょうりゅう"},kaba:{n:"カバドッシ",d:"どっしり ちからもち"},uni:{n:"キラコーン",d:"つのが キラキラ ひかる"},squid:{n:"イカスミン",d:"すみで らくがきする イカ"},
+mokorin:{n:"モコリン",w:"もこもこアタック",d:"けが くもで できた こひつじ"},
+mokorin2:{n:"モコモクン",w:"くもくもストーム",d:"けが にゅうどうぐもに なった ヒツジ"},
+kantera:{n:"カンテラ丸",w:"ぴかぴかビーム",d:"こうらに あかりが ともる カメ"},
+kantera2:{n:"トウダイ丸",w:"とうだいフラッシュ",d:"うみの みちを てらす おおガメ"},
+dongura:{n:"ドングラ",w:"ころころドリル",d:"せなかで どんぐりを そだてる"},
+dongura2:{n:"ドングリオー",w:"どんぐりメテオ",d:"おおきな きを せおう もりの ぬし"},
+bean:{n:"ピヨタマ",d:"タマゴの カラが おようふく"},pot:{n:"ニャンゴロ",d:"おちゃわんが ベッドの ネコ"},robo:{n:"ガラクタン",d:"がらくたから うまれた ロボット"},
+mush:{n:"フクロン",d:"ほんが だいすきな フクロウ"},leaf:{n:"ハバチン",d:"はっぱの はねで とぶ ハチ"},tree:{n:"ネボグマ",d:"まるたの うえで ねぼう"},
+shell:{n:"チョキガニン",d:"じゃんけんは いつも チョキ"},jelly:{n:"クラゲンチョ",d:"うみの なかを ふわふわ"},whale:{n:"ザブクジラ",d:"ヤシの きの しまが おうち"},
+rock:{n:"ドスコイノシ",d:"いわの せなかで まっすぐ はしる"},match:{n:"コウモリン",d:"ほのおいろの はねで とぶ"},hippo:{n:"モクドラゴ",d:"かざんに すむ りゅう"},
+crumb:{n:"オバケシ",d:"くしゃくしゃの かみの おばけ"},ink:{n:"ピコピコン",d:"そらから きた ふしぎな こ"},rabbit:{n:"ピョンタロ",d:"よつばが だいすきな ウサギ"},frog:{n:"ゲコスケ",d:"うたが だいすきな カエル"},squirrel:{n:"ドングリス",d:"どんぐりを あつめる リス"},fox:{n:"コンキチ",d:"いたずらずきな キツネ"},penguin:{n:"ペタペン",d:"マフラーが じまんの ペンギン"},octo:{n:"スミタコン",d:"8ぽんあしで おどる タコ"},dino:{n:"クビナガン",d:"とおくまで みえる きょうりゅう"},kaba:{n:"カバドッシ",d:"どっしり ちからもち"},uni:{n:"キラコーン",d:"すいしょうの つのが ひかる シカ"},squid:{n:"イカスミン",d:"とんがりぼうしの らくがきイカ"},
 king:{n:"ケシキング",d:"ケシケシだんの おうさま"},hero:{n:"きみ"}};
 const PARTNERS=["mokorin","kantera","dongura"];
 const src=n=>n.startsWith("c_")?`assets/px/c/${n.slice(2)}.png`:`assets/px/i/${n==="berry"?"cherry_blossom":n}.png`;
@@ -46,11 +49,12 @@ const im=(n,x,y,s,cls="")=>`<image href="${src(n)}" x="${x}" y="${y}" width="${s
 
 /* ===== ほぞん・おと・こえ ===== */
 const KEY="kotodama-save";
-const fresh=()=>({partner:null,cleared:0,friends:[],field:{},berry:1,exp:0,review:[],mode:"tap",sound:true,voice:true});
+const fresh=()=>({partner:null,cleared:0,friends:[],field:{},evo:false,berry:1,exp:0,review:[],mode:"tap",sound:true,voice:true});
 let S=fresh();
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"));S.review=S.review.filter(q=>q.lv)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const lvOf=()=>1+Math.floor((S.exp||0)/3),maxHp=()=>3+(lvOf()>=5)+(lvOf()>=10);
+const EVO=7,me=()=>S.partner&&S.evo?S.partner+"2":S.partner; // レベル7で あいぼうが しんか
 const SFX={};function sfx(n){if(!S.sound)return;const a=SFX[n]||(SFX[n]=new Audio(`assets/px/s/${n}.mp3`));a.currentTime=0;a.play().catch(()=>{})}
 const beep=()=>sfx("ok");
 const music=new Audio();music.loop=true;let tune="";
@@ -82,6 +86,8 @@ const T={ // うごく ぶんしょう（おんせいも ここから つくる�
   chest:"たからばこだ！ きのみを 1こ みつけた！ バトルで つかうと げんきに なるよ。",
   eat:"きのみを たべた！ げんきが もどったよ！",
   up:"レベルアップ！ もっと つよくなった！",
+  glow:p=>`あれ？ ${MON[p].n}の からだが ひかりだした！`,
+  evo:p=>`おめでとう！ ${MON[p].n}は、${MON[p+"2"].n}に しんかした！`,
   heart:"ハートが ひとつ ふえた！",
   npc:[["くさむらを あるくと、モンスターが とびだすよ。きをつけてね。","ボスは ずっと みぎの したに いるよ。まずは なかまを ふやそう！"],["もりの おくには、たからばこが かくれて いるんだって。"],["すなはまは ひろいねえ。ボスは みぎしたの はまべに いたよ。"],["あついから みずを のんでね。ボスは みぎうえの やまの てっぺんだよ。"],["おしろの まえに、ケシキングが いるよ。きみなら かてる！"]],
   yomi:"この かんじの よみかたは？",
@@ -138,7 +144,7 @@ function makeQ(lv,kind){
 // おんせいを つくるための ぶんしょう いちらん
 function allTexts(){
   const t=[...T.open,T.again,T.boss,T.bossGo,...T.grunt,T.gruntEnd,T.chest,T.eat,T.up,T.heart,...T.npc.flat(),T.yomi,T.reset,T.restart,T.end],told=new Set();
-  PARTNERS.forEach(p=>t.push(T.join(p),T.hit(p),T.tired(p)));
+  PARTNERS.forEach(p=>{t.push(T.glow(p),T.evo(p));[p,p+"2"].forEach(q=>t.push(T.join(q),T.hit(q),T.tired(q)))});
   STAGES.forEach((s,i)=>{t.push(...s.intro,s.sign,s.end);if(i<4)t.push(T.shard(i));s.foes.forEach(f=>t.push(T.won(f),T.friend(f)))});
   for(const k in POOL)POOL[k].forEach(p=>{const q=mathQ(k,p);t.push(q.read);told.add(q.told)});
   [...KANJI.flat(),...KANJI2].forEach(e=>{t.push(T.kaki(e));told.add(e.r[0]+e.o)});
@@ -170,15 +176,15 @@ function resetAll(){S=Object.assign(fresh(),{mode:S.mode,sound:S.sound,voice:S.v
 function askRestart(){choice(T.restart,[["やめる",null,true],["この ステージの さいしょから",()=>{enter(st,true)}],["ゲームの さいしょから",askReset]])}
 function title(){
   scene="title";bar("");bgm("title");
-  view.innerHTML=`<div class="center"><h1>ことだま島の<br>ぼうけん</h1><div class="row">${PARTNERS.map(p=>img(p,"bob",'width="150" height="150"')).join("")}</div><div class="row">${S.partner?'<button class="main" id="go">つづきから ▶</button><button id="new">🔄 さいしょから</button>':'<button class="main" id="go">ぼうけんに でかける ▶</button>'}</div><small class="credit">ドット絵・おんがく: Ninja Adventure (CC0)　モンスター: Fluent Emoji © Microsoft (MIT) を かこう　こえ: Amazon Polly</small></div>`;
+  view.innerHTML=`<div class="center"><h1>ことだま島の<br>ぼうけん</h1><div class="row">${PARTNERS.map(p=>img(p,"bob",'width="150" height="150"')).join("")}</div><div class="row">${S.partner?'<button class="main" id="go">つづきから ▶</button><button id="new">🔄 さいしょから</button>':'<button class="main" id="go">ぼうけんに でかける ▶</button>'}</div><small class="credit">ドット絵・おんがく: Ninja Adventure (CC0)　アイコン: Fluent Emoji © Microsoft (MIT)　モンスター: オリジナル (SDXL で せいさく)　こえ: Amazon Polly</small></div>`;
   $("#go").onclick=()=>{beep([520,660,780]);S.partner?world():opening()};
   if($("#new"))$("#new").onclick=askReset;
 }
 function opening(){talk(T.open,"hero",choose)}
 function choose(){
   scene="choose";bar("あいぼうを えらぼう");
-  view.innerHTML=`<div class="center"><h2 class="white">だれと いく？</h2><div class="row">${PARTNERS.map(p=>`<button class="card" data-p="${p}">${img(p,"bob")}<b>${MON[p].n}</b><small>${MON[p].d}</small></button>`).join("")}</div></div>`;
-  view.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{S.partner=b.dataset.p;if(!S.friends.includes(S.partner))S.friends.push(S.partner);save();beep([520,660,780,1040]);talk([T.join(S.partner)],S.partner,world)});
+  view.innerHTML=`<div class="center"><h2 class="white">だれと いく？</h2><div class="row">${PARTNERS.map(p=>`<button class="card" data-p="${p}">${img(S.evo?p+"2":p,"bob")}<b>${MON[S.evo?p+"2":p].n}</b><small>${MON[S.evo?p+"2":p].d}</small></button>`).join("")}</div></div>`;
+  view.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{S.partner=b.dataset.p;[S.partner,me()].forEach(p=>S.friends.includes(p)||S.friends.push(p));save();beep([520,660,780,1040]);talk([T.join(me())],me(),world)});
 }
 function world(){
   if(F&&scene==="map")saveField();scene="world";B=null;bgm("title");
@@ -190,7 +196,7 @@ function world(){
   <polyline points="${pts}" fill="none" stroke="#fff8e0" stroke-width="12" stroke-dasharray="2 24" stroke-linecap="round"/>
   ${[["evergreen_tree",220,150],["evergreen_tree",400,120],["evergreen_tree",250,250],["deciduous_tree",110,290],["tulip",260,470],["cherry_blossom",105,470],["palm_tree",400,480],["palm_tree",590,475],["stone",680,110],["stone",530,150],["candle",800,280],["cloud",700,30],["cloud",60,110]].map(d=>im(d[0],d[1],d[2],d[0]==="cloud"?100:62)).join("")}</svg>
   ${STAGES.map((s,i)=>`<button class="node ${i===S.cleared?"now":""}" data-s="${i}" ${i>S.cleared?"disabled":""} style="left:${s.pos[0]}%;top:${s.pos[1]}%">${img(s.icon)}<span>${s.name}</span>${i<S.cleared?img("star","mk"):i>S.cleared?img("locked","mk"):""}</button>`).join("")}</div>`;
-  view.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const n=+b.dataset.s,first=!(S.field||{})[n];sfx("ok");enter(n);if(first)talk(STAGES[n].intro,S.partner,saveField)});
+  view.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const n=+b.dataset.s,first=!(S.field||{})[n];sfx("ok");enter(n);if(first)talk(STAGES[n].intro,me(),saveField)});
 }
 function dex(){
   scene="dex";const ids=Object.keys(MON).filter(m=>m!=="hero"),n=ids.filter(m=>S.friends.includes(m)).length;
@@ -204,7 +210,7 @@ function battle(o){
   scene="battle";const foe=o.foe,lv=o.lv,mh=maxHp();bgm(o.t==="B"?"boss":"battle");
   B={o,foe,lv,eh:3,ph:mh,mh,n:R(0,1),lock:false};
   bar(`${o.t==="B"?"ボスバトル！":o.t==="g"?"ケシケシだんと しょうぶ！":"バトル！"} ${"★".repeat(lv)+"☆".repeat(3-lv)}`,[["← にげる",()=>{F.safe=6;stage()}]]);
-  view.innerHTML=`<div id="battle"><div id="arena"><canvas id="bgc"></canvas><div class="tag tfoe">${MON[foe].n}<div class="hearts" id="eh"></div></div><div class="act foe" id="foe"><div class="noflip">${img(foe,"bob")}</div></div><div class="act me" id="me"><div class="flip">${img(S.partner,"bob")}</div></div><div class="tag tme">${MON[S.partner].n} <small>Lv${lvOf()}</small><div class="hearts" id="ph"></div><button id="berry"></button></div></div><div id="q" aria-live="polite"></div><div id="choices"></div></div>`;
+  view.innerHTML=`<div id="battle"><div id="arena"><canvas id="bgc"></canvas><div class="tag tfoe">${MON[foe].n}<div class="hearts" id="eh"></div></div><div class="act foe" id="foe"><div class="noflip">${img(foe,"bob")}</div></div><div class="act me" id="me"><div class="flip">${img(me(),"bob")}</div></div><div class="tag tme">${MON[me()].n} <small>Lv${lvOf()}</small><div class="hearts" id="ph"></div><button id="berry"></button></div></div><div id="q" aria-live="polite"></div><div id="choices"></div></div>`;
   drawArena($("#bgc"));$("#berry").onclick=eat;ask();
 }
 function showHp(){$("#ph").innerHTML=hearts(B.ph,B.mh);$("#eh").innerHTML=hearts(B.eh);const b=$("#berry");b.textContent=`🍎×${S.berry||0}`;b.disabled=!(S.berry>0)||B.ph>=B.mh}
@@ -228,7 +234,7 @@ function answer(o,btn){
   fx(ok);
   if(ok){
     b.eh--;anim("#me","atkR");anim("#foe","hit");sfx("magic");later(()=>sfx("hit"),600);
-    $("#q").innerHTML=`<h2>⭕ ${T.hit(S.partner)}</h2>`;later(showHp,700);say(T.hit(S.partner));
+    $("#q").innerHTML=`<h2>⭕ ${T.hit(me())}</h2>`;later(showHp,700);say(T.hit(me()));
     later(b.eh?ask:win,3000);
   }else{
     btn.classList.add("bad");b.ph--;anim("#foe","atkL");anim("#me","hit");later(()=>sfx("bad"),600);
@@ -238,7 +244,7 @@ function answer(o,btn){
     $("#nx").onclick=()=>{if(B===b)b.ph?ask():lose()};$("#nx").focus();
   }
 }
-function lose(){const o=B.o;talk([T.tired(S.partner),T.again],S.partner,()=>battle(o))}
+function lose(){const o=B.o;talk([T.tired(me()),T.again],me(),()=>battle(o))}
 function win(){
   const{o,foe}=B,boss=o.t==="B",isNew=!S.friends.includes(foe),lv0=lvOf(),hp0=maxHp();sfx(boss?"clear":"win");
   if(isNew)S.friends.push(foe);S.exp=(S.exp||0)+(boss?3:1);F.wins++;if(o.t!=="w")o.gone=1;F.safe=7;
@@ -250,11 +256,18 @@ function win(){
   if(isNew)lines.push(T.friend(foe));
   if(lvOf()>lv0){lines.push(T.up);if(maxHp()>hp0)lines.push(T.heart)}
   if(first&&st<4)lines.push(T.shard(st));
-  talk(lines,foe,!boss?stage:st===4?ending:world);
+  const next=!boss?stage:st===4?ending:world;
+  talk(lines,foe,!S.evo&&lvOf()>=EVO?()=>evolve(next):next);
+}
+function evolve(next){ // しんかの ばめん
+  const p=S.partner;scene="evo";B=null;bar("しんか！");
+  view.innerHTML=`<div class="center"><div id="evo"><i></i>${img(p,"from")}${img(p+"2","to")}</div></div>`;
+  talk([T.glow(p)],p,()=>{busy=true;$("#evo").classList.add("go");sfx("magic");
+    setTimeout(()=>{$("#evo").className="done";S.evo=true;S.friends.includes(p+"2")||S.friends.push(p+"2");save();sfx("clear");talk([T.evo(p)],p+"2",next)},4200)});
 }
 function ending(){
   scene="end";B=null;bgm("end");bar("おめでとう！");
-  view.innerHTML=`<div class="center"><h1>おめでとう！</h1><h2 class="white">島に もじと すうじが もどった！</h2><div class="row">${["party_popper",S.partner,"hero","king","trophy"].map(m=>img(m,"bob",'width="130" height="130"')).join("")}</div><p style="font-size:1.3rem;line-height:1.8">ケシキングも ともだちに なって、<br>みんなで もじの べんきょうを はじめたよ。</p><button class="main" id="ok">ちずへ もどる</button></div>`;
+  view.innerHTML=`<div class="center"><h1>おめでとう！</h1><h2 class="white">島に もじと すうじが もどった！</h2><div class="row">${["party_popper",me(),"hero","king","trophy"].map(m=>img(m,"bob",'width="130" height="130"')).join("")}</div><p style="font-size:1.3rem;line-height:1.8">ケシキングも ともだちに なって、<br>みんなで もじの べんきょうを はじめたよ。</p><button class="main" id="ok">ちずへ もどる</button></div>`;
   say(T.end);$("#ok").onclick=world;
 }
 const KEYS={ArrowDown:0,ArrowUp:1,ArrowLeft:2,ArrowRight:3,s:0,w:1,a:2,d:3};

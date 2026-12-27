@@ -224,10 +224,10 @@ function touch(o){
   keys=[];const l=o.line;
   if(o.t==="m"||o.t==="n")return encounter(o);
   if(o.t==="N"){o.dir=[1,0,3,2][F.h.dir];return talk([l],"c_"+o.c)}
-  if(o.t==="K")return talk([STAGES[st].sign],S.partner);
+  if(o.t==="K")return talk([STAGES[st].sign],me());
   if(o.t==="C"){o.gone=1;S.berry=(S.berry||0)+1;saveField();sfx("chest");return talk([T.chest],"berry")}
   if(o.t==="g"){o.dir=[1,0,3,2][F.h.dir];return talk([T.grunt[+o.id.split("_")[1]%3]],"c_"+o.c,()=>encounter(o))}
-  if(o.t==="B")return F.wins<NEED?talk([T.boss],S.partner):talk([T.bossGo],o.foe,()=>encounter(o))}
+  if(o.t==="B")return F.wins<NEED?talk([T.boss],me()):talk([T.bossGo],o.foe,()=>encounter(o))}
 function encounter(o){ // がめんが ピカッとして バトルへ
   busy=true;keys=[];const w=document.createElement("div");w.id="wipe";document.body.append(w);bgm(o.t==="B"?"boss":"battle");
   setTimeout(()=>{busy=false;battle(o)},620);setTimeout(()=>w.remove(),1000)}
@@ -259,7 +259,7 @@ function draw(){
       else mon(o.foe,x,y,o.right,o.hx);
       if(o.em){c.fillStyle="#fff";c.fillRect(x+3-camX,y-17-camY,10,12);c.fillStyle="#e23b3b";c.fillRect(x+7-camX,y-15-camY,2,5);c.fillRect(x+7-camX,y-9-camY,2,2)}
       if(o.t==="B"&&F.wins>=NEED){c.fillStyle="#ffd23f";const b=Math.round(Math.sin(t*5)*2);c.fillRect(x+6-camX,y-32+b-camY,5,3);c.fillRect(x+7-camX,y-29+b-camY,3,2)}}])}
-  const f=F.f,fx=L(f.px,f.x,h.t),fy=L(f.py,f.y,h.t);if(f.x!==h.x||f.y!==h.y||h.t<1)D.push([fy-.1,()=>mon(S.partner,fx,fy,!f.left,1)]);
+  const f=F.f,fx=L(f.px,f.x,h.t),fy=L(f.py,f.y,h.t);if(f.x!==h.x||f.y!==h.y||h.t<1)D.push([fy-.1,()=>mon(me(),fx,fy,!f.left,1)]);
   D.push([hy,()=>chr(PX.c_hero,hx,hy,h.dir,h.t<1?h.fr*2+(h.t>.5?1:0):0)]);
   D.sort((a,b)=>a[0]-b[0]).forEach(d=>d[1]());
   // くさむらでは あしもとが かくれる
