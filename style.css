@@ -37,27 +37,30 @@ small.credit{opacity:.75;font-size:.75rem}
 .node:disabled img{filter:grayscale(1) opacity(.5)}
 .node .mk{width:26px;height:26px;margin:0;position:absolute;right:-8px;top:-10px;filter:none!important}
 /* マップ */
-#mapwrap{flex:1;min-height:0;display:flex}
-#map{width:100%;height:100%;filter:drop-shadow(0 8px 12px #3a2f5b50)}
-#map .bob{transform-box:fill-box}
-#hero{transition:transform .16s linear}
-.tile{cursor:pointer}
-#hint{text-align:center;font-size:1.1rem;padding:5px;font-weight:bold}
-#pad{display:grid;grid-template-columns:repeat(3,66px);grid-template-rows:repeat(2,56px);gap:8px;justify-content:center;padding:4px}
-#pad button{padding:0;font-size:1.4rem;min-height:0}
+#fieldwrap{flex:1;min-height:0;position:relative;border-radius:10px;overflow:hidden;box-shadow:0 0 0 4px #fff,0 0 0 8px #3a4a78,0 12px 24px #3a2f5b50}
+#cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
+#goal{position:absolute;left:10px;top:10px;background:#20264ae0;color:#fff;border-radius:8px;padding:5px 14px;font-weight:bold;pointer-events:none}
+#goal b{color:#ffd84f;font-size:1.3em}
+#place{position:absolute;left:50%;top:22%;transform:translateX(-50%);background:#fffdf7;border:4px solid #3a4a78;border-radius:8px;padding:8px 34px;font-size:1.6rem;font-weight:bold;pointer-events:none;animation:place 2.4s forwards}
+@keyframes place{0%{opacity:0;margin-top:-30px}15%,75%{opacity:1;margin-top:0}100%{opacity:0}}
+#pad{position:absolute;left:16px;bottom:16px;width:192px;height:192px;touch-action:none}
+#pad button{position:absolute;width:66px;height:66px;min-height:0;padding:0;font-size:1.5rem;opacity:.86;touch-action:none}
+#pad [data-d="1"]{left:63px;top:0}#pad [data-d="0"]{left:63px;bottom:0}#pad [data-d="2"]{left:0;top:63px}#pad [data-d="3"]{right:0;top:63px}
+#wipe{position:fixed;inset:0;z-index:20;pointer-events:none;background:#10122b;animation:wipe 1s forwards}
+@keyframes wipe{0%,16%,32%{opacity:0}8%,24%{opacity:.9;background:#fff}33%{opacity:1;clip-path:circle(0 at 50% 50%);background:#10122b}60%,68%{opacity:1;clip-path:circle(75% at 50% 50%)}100%{opacity:0;clip-path:circle(75% at 50% 50%)}}
 /* バトル */
 #battle{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0}
-#arena{flex:1;min-height:170px;border-radius:26px;position:relative;overflow:hidden;display:flex;justify-content:space-between;padding:12px 5% 4%;box-shadow:0 0 0 5px #fff,0 10px 22px #3a2f5b40}
-#arena>svg{position:absolute;inset:0;width:100%;height:100%}
-.fighter{width:42%;display:flex;flex-direction:column;align-items:center;min-height:0;z-index:1;position:relative;height:92%}
-.fighter.me{align-self:flex-end}
-.act{flex:1;min-height:0;width:100%;position:relative}
-.act::after{content:"";position:absolute;left:28%;right:28%;bottom:-3%;height:9%;border-radius:50%;background:#2b204a40;z-index:-1}
+#arena{flex:1;min-height:210px;border-radius:10px;position:relative;overflow:hidden;box-shadow:0 0 0 4px #fff,0 0 0 8px #3a4a78}
+#bgc{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.act{position:absolute;z-index:1}
+.act.foe{right:9%;top:6%;width:35%;height:54%}.act.me{left:6%;bottom:4%;width:41%;height:58%}
 .flip{transform:scaleX(-1)}
 .flip,.noflip{height:100%}
 .act img{width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 6px 5px #2b204a50)}
-.tag{background:#fffdf7f0;border-radius:18px;padding:5px 18px;font-weight:bold;text-align:center;box-shadow:0 4px 10px #3a2f5b40;font-size:1.1rem}
-.hearts{display:flex;gap:4px;justify-content:center}
+.tag{position:absolute;z-index:2;background:#fffdf2;border:4px solid #3a4a78;border-radius:10px 4px 10px 4px;padding:6px 18px;font-weight:bold;font-size:1.2rem;box-shadow:4px 4px 0 #20264a50}
+.tfoe{left:4%;top:7%}.tme{right:4%;bottom:7%}
+.tme button{min-height:40px;padding:2px 12px;margin-top:5px;font-size:1rem;width:100%}.tme button:disabled{opacity:.4}
+.hearts{display:flex;gap:4px}
 .hearts img{width:28px;height:28px}.hearts .off{filter:grayscale(1) brightness(1.4);opacity:.35}
 .atkR{animation:atkR .6s}.atkL{animation:atkL .6s}.hit{animation:hit .55s .45s}
 @keyframes atkR{30%{transform:translateX(-8%)}60%{transform:translateX(30%) rotate(8deg)}}
@@ -89,3 +92,10 @@ small.credit{opacity:.75;font-size:.75rem}
 @media(prefers-reduced-motion:reduce){.bob{animation:none}.atkR,.atkL,.hit,.fx{animation-duration:.01s}#hero{transition:none}}
 .act .bob{animation-name:bob2}
 @keyframes bob2{50%{transform:translateY(-2%)}}
+
+img,.chr{image-rendering:pixelated}
+.chr{display:inline-block;width:112px;height:112px;background-size:448px auto;background-position:0 0}
+.berry{font-size:80px;line-height:112px}
+#q,.panel,.card,.node{border:4px solid #3a4a78;border-radius:12px}
+.panel{box-shadow:0 0 0 4px #fff,0 14px 30px #2b204a80}
+button{border-radius:12px}
