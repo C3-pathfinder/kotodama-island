@@ -66,11 +66,15 @@ h2{font-size:1.6rem}
 #dlg>div{background:var(--paper);border:4px solid var(--ink);border-radius:22px;padding:18px;width:min(100%,760px);display:flex;gap:16px;align-items:center;font-size:1.35rem;line-height:1.7}
 #dlg svg{width:110px;height:110px;flex:none}
 #dlg p{flex:1}
+#ask{position:fixed;inset:0;background:#2b2a4c88;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+#ask.on{display:flex}
+#ask>div{background:var(--paper);border:4px solid var(--ink);border-radius:22px;padding:22px;width:min(100%,560px);display:flex;flex-direction:column;gap:14px;text-align:center;font-size:1.3rem;line-height:1.6}
 </style>
 </head>
 <body>
 <div id="app"><div id="bar"></div><div id="view"></div></div>
 <div id="dlg" role="dialog" aria-modal="true"><div><span id="dface"></span><p id="dtext"></p><button class="main" id="dnext">つぎへ</button></div></div>
+<div id="ask" role="dialog" aria-modal="true"><div><p id="atext"></p><div id="abtns" style="display:grid;gap:12px"></div></div></div>
 <script>
 "use strict";
 /* ===== もんだいデータ（ここを なおせば もんだいが かわります） =====
@@ -202,11 +206,20 @@ function talk(lines,face,done){
   $("#dnext").onclick=()=>{beep([520]);if(++i<lines.length)show();else{d.classList.remove("on");busy=false;say("");done&&done()}};
   d.classList.add("on");show();$("#dnext").focus();
 }
+function choice(text,opts){ // opts: [ことば, うごき, めだたせる]
+  busy=true;walk++;const d=$("#ask"),box=$("#abtns");$("#atext").textContent=text;box.innerHTML="";say(text);
+  opts.forEach(([t,f,main])=>{const b=document.createElement("button");b.textContent=t;if(main)b.className="main";
+    b.onclick=()=>{d.classList.remove("on");busy=false;say("");beep([520]);f&&f()};box.append(b);if(main)b.focus()});
+  d.classList.add("on");box.querySelector(".main").focus();
+}
+function askReset(){choice("いままでの きろくと なかまが ぜんぶ きえるよ。ほんとうに さいしょから やりなおす？",[["やめる",null,true],["ぜんぶ けして さいしょから",resetAll]])}
+function resetAll(){S=Object.assign(fresh(),{mode:S.mode,sound:S.sound,voice:S.voice});save();title();opening()}
+function askRestart(){choice("どこから やりなおす？",[["やめる",null,true],["この ステージの さいしょから",()=>{S.beat[st]=[];save();hero=find("S");stage()}],["ゲームの さいしょから",askReset]])}
 function title(){
   scene="title";bar("");
-  view.innerHTML=`<div class="center"><h1>ことだま島の<br>ぼうけん</h1><div class="row">${PARTNERS.map(p=>svg(p,'width="120" height="120"')).join("")}</div><div class="row">${S.partner?'<button class="main" id="go">つづきから</button><button id="new">はじめから</button>':'<button class="main" id="go">ぼうけんに でかける</button>'}</div></div>`;
+  view.innerHTML=`<div class="center"><h1>ことだま島の<br>ぼうけん</h1><div class="row">${PARTNERS.map(p=>svg(p,'width="120" height="120"')).join("")}</div><div class="row">${S.partner?'<button class="main" id="go">つづきから</button><button id="new">🔄 さいしょから</button>':'<button class="main" id="go">ぼうけんに でかける</button>'}</div></div>`;
   $("#go").onclick=()=>{beep([520,660,780]);S.partner?world():opening()};
-  if($("#new"))$("#new").onclick=()=>{if(confirm("いままでの きろくを けして、はじめから あそぶ？")){S=Object.assign(fresh(),{mode:S.mode,sound:S.sound,voice:S.voice});save();opening()}};
+  if($("#new"))$("#new").onclick=askReset;
 }
 function opening(){talk(["ここは ことだま島。もじと すうじの ちからで みんな なかよく くらしていた。","ところが あるひ、ケシケシだんが 島じゅうの もじと すうじを けしてしまった！","とりもどせるのは きみだけ。いっしょに いく あいぼうを えらぼう！"],"hero",choose)}
 function choose(){
@@ -216,7 +229,7 @@ function choose(){
 }
 function world(){
   scene="world";walk++;B=null;
-  bar("ことだま島 ちず",[["📖 ずかん",dex],["🤝 あいぼう",choose]]);
+  bar("ことだま島 ちず",[["📖 ずかん",dex],["🤝 あいぼう",choose],["🔄 さいしょから",askReset]]);
   view.innerHTML=`<div class="center"><h2>どこへ いく？</h2><div class="stages">${STAGES.map((s,i)=>`<button data-s="${i}" ${i>S.cleared?"disabled":""} style="background:${s.sky}">${svg(s.foes[2])}<span>${i+1}. ${s.name}</span>${i<S.cleared?"⭐":i>S.cleared?"🔒":"▶"}</button>`).join("")}</div></div>`;
   view.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{st=+b.dataset.s;beep([520,660]);hero=find("S");stage();if(!(S.beat[st]||[]).length)talk(STAGES[st].intro,S.partner)});
 }
@@ -244,7 +257,7 @@ function decor(i,x,y){const X=x*64,Y=y*64;return[
  `<path d="M${X+4} ${Y+20}h56M${X+4} ${Y+42}h56M${X+32} ${Y+2}v18M${X+18} ${Y+20}v22M${X+46} ${Y+20}v22M${X+32} ${Y+42}v18" stroke="#53427a" stroke-width="3"/>`][i]}
 function stage(){
   scene="map";B=null;const s=STAGES[st];
-  bar(`${st+1}. ${s.name}`,[["🗺 ちず",world],[S.mode==="tap"?"👆 タップいどう":"🎮 じゅうじキー",()=>{walk++;S.mode=S.mode==="tap"?"pad":"tap";save();stage()}]]);
+  bar(`${st+1}. ${s.name}`,[["🗺 ちず",world],["🔄 やりなおす",askRestart],[S.mode==="tap"?"👆 タップいどう":"🎮 じゅうじキー",()=>{walk++;S.mode=S.mode==="tap"?"pad":"tap";save();stage()}]]);
   let g="";
   for(let y=0;y<8;y++)for(let x=0;x<12;x++){const c=cell(x,y),X=x*64,Y=y*64;
     g+=`<g class="tile" data-x="${x}" data-y="${y}"><rect x="${X}" y="${Y}" width="64.5" height="64.5" fill="${c==="#"?s.wall:s.ground}"/>`;
