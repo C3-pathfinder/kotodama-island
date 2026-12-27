@@ -238,7 +238,8 @@ function win(){
   const b=B,{o,foe}=b,boss=o.t==="B",isNew=!S.friends.includes(foe),lv0=lvOf(),hp0=maxHp();b.lock=true;sfx(boss?"clear":"win");
   if(isNew)S.friends.push(foe);S.exp=(S.exp||0)+(boss?3:o.t==="R"?2:1);const coin=(boss?10:o.lv+1)+(b.best>=3?2:0);S.coin=(S.coin||0)+coin;
   if(o.t==="T"){TW.ph=b.ph;save();return towerNext(coin,isNew?foe:null)}
-  F.wins++;if(o.t!=="w"&&o.t!=="R")o.gone=1;if(o.t==="R")F.sh=1;F.safe=7;
+  F.wins++;if(o.t!=="w"&&o.t!=="R")o.gone=1;if(o.t==="R")F.sh=1;F.safe=10; // かった あと 10ぽは、だれも しょうぶを しかけてこない
+
   const first=boss&&S.cleared===st;
   if(boss){S.cleared=Math.max(S.cleared,st+1);delete S.field[st];F.done=1;save()}else saveField();
   const lines=[T.won(foe)];
@@ -247,7 +248,7 @@ function win(){
   if(!S.sup&&!same(foe,me()))S.sup=foe;
   if(lvOf()>lv0){lines.push(T.up);if(maxHp()>hp0)lines.push(T.heart)}save();
   $("#q").innerHTML=`<h2 class="gain">${img("it_coin")} ＋${coin}　　⭐ けいけん ＋${boss?3:o.t==="R"?2:1}</h2>`;$("#choices").innerHTML="";
-  let next=stage;if(boss)next=()=>bossEnd(st,first);else if(o.t==="R")next=()=>{stage();talk(STORY.rivalEnd[st],"p_shiro")};else if(F.wins>=3&&!F.sh)next=()=>{stage();rival()};
+  let next=stage;if(boss)next=()=>bossEnd(st,first);else if(o.t==="R")next=()=>{stage();talk(STORY.rivalEnd[st],"p_shiro")};
   talk(lines,foe,!S.evo&&lvOf()>=EVO?()=>evolve(next):next);
 }
 

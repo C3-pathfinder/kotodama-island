@@ -194,7 +194,7 @@ function enter(n,restart){
   st=n;F=buildField(n);let d=(S.field||{})[n];if(d&&!(d.wins>=0))d=null;F.wins=d?d.wins:0;F.sh=d?d.sh:0;F.col=vivid();
   if(d)F.ent.forEach(o=>{if(d.done.includes(o.id))o.gone=1});
   const p=d&&!wall(d.x,d.y)?d:F.start;F.h={x:p.x,y:p.y,px:p.x,py:p.y,dir:0,t:1,fr:0};F.f={x:p.x,y:p.y,px:p.x,py:p.y,left:1};
-  F.safe=6;F.path=[];parts=[...Array(26)].map(()=>[Math.random(),Math.random(),Math.random()]);bake();const f=F;if(Object.values(PX).some(i=>!i.complete))loaded().then(()=>{if(F===f)bake()});
+  F.safe=6;F.walk=0;F.path=[];parts=[...Array(26)].map(()=>[Math.random(),Math.random(),Math.random()]);bake();const f=F;if(Object.values(PX).some(i=>!i.complete))loaded().then(()=>{if(F===f)bake()});
   // バトルの えを さきに よみこむ
   [me(),...STAGES[n].foes].forEach(bimg);["bg"+n,"bg"+n+"b"].forEach(bgimg);stage()}
 function stage(){
@@ -223,9 +223,12 @@ function stepTo(d){ // 1マス あるく
   F.f.px=F.f.x;F.f.py=F.f.y;if(h.x!==F.f.x)F.f.left=h.x<F.f.x;F.f.x=h.x;F.f.y=h.y;h.px=h.x;h.py=h.y;h.x=x;h.y=y;h.t=0;h.fr++;return true}
 function arrived(){
   const h=F.h;if(F.safe>0)F.safe--;
-  for(const o of F.ent)if(o.t==="g"&&!o.gone){ // 団員と めが あった！
+  // 3かい かった あと、すこし あるくと シロが くる（れんせんに ならないように する）
+  if(F.wins>=3&&!F.sh&&++F.walk>=12&&F.safe<=0)return rivalCome();
+  if(F.safe<=0)for(const o of F.ent)if(o.t==="g"&&!o.gone){ // 団員と めが あった！
     const[dx,dy]=DIRS[o.dir];for(let i=1;i<=4;i++){const x=o.x+dx*i,y=o.y+dy*i;if(wall(x,y))break;if(h.x===x&&h.y===y){F.path=[];keys=[];spotted(o,i-1);return}if(entAt(x,y))break}}
   if(cellAt(h.x,h.y)==='"'&&F.safe<=0&&Math.random()<.09){F.path=[];keys=[];sfx("alert");const lv=F.wins<4?1:2,f=STAGES[st].foes;encounter({foe:f[(lv-1)*2+R(0,1)],lv,t:"w"})}}
+function rivalCome(){F.walk=-20;F.path=[];keys=[];sfx("alert");rival()}
 function spotted(o,n){busy=true;sfx("alert");o.em=1;let i=0;
   const go=()=>{if(scene!=="map")return;if(i++<n){o.x+=DIRS[o.dir][0];o.y+=DIRS[o.dir][1];o.fr++;setTimeout(go,170)}else{o.em=0;busy=false;touch(o)}};setTimeout(go,650)}
 function touch(o){
@@ -236,7 +239,7 @@ function touch(o){
   if(o.t==="K")return talk([STAGES[st].sign],me());
   if(o.t==="C"){o.gone=1;S.berry=(S.berry||0)+1;saveField();sfx("chest");return talk([T.chest],"berry")}
   if(o.t==="g"){o.dir=[1,0,3,2][F.h.dir];return talk([T.grunt[+o.id.split("_")[1]%3]],"p_grunt",()=>encounter(o))}
-  if(o.t==="B")return F.wins<NEED?talk([T.boss],me()):talk(STORY.boss[st],o.foe,()=>encounter(o))}
+  if(o.t==="B")return F.wins<NEED?talk([T.boss],me()):!F.sh?rivalCome():talk(STORY.boss[st],o.foe,()=>encounter(o))}
 function encounter(o){ // がめんが ピカッとして バトルへ
   busy=true;keys=[];const w=document.createElement("div");w.id="wipe";document.body.append(w);bgm(o.t==="B"?"boss":"battle");
   setTimeout(()=>{busy=false;battle(o)},620);setTimeout(()=>w.remove(),1000)}
