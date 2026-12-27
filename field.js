@@ -149,7 +149,10 @@ function buildField(n){
     if(ent.some(o=>Math.abs(o.x-x)+Math.abs(o.y-y)<6))continue;
     const near=ent.filter(o=>o.t==="m"||o.t==="n").sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];
     ent.push({id:n+"_x"+add,t:near.t,lv:near.lv,foe:STAGES[n].foes[(near.lv-1)*2+(add++%2)],x,y,hx:x,hy:y,dir:0,fr:0})}
-  const s=ent.find(o=>o.start);return{n,g,rows,th,ent:ent.filter(o=>!o.start),start:{x:s.x,y:s.y},R2}
+  const s=ent.find(o=>o.start);
+  // おみせの ひとは スタートの ちかく
+  {const c=(x,y)=>(g[y]||[])[x]||"T";let bst=null;for(let y=s.y-6;y<=s.y+6;y++)for(let x=s.x-6;x<=s.x+6;x++){const ds=Math.abs(x-s.x)+Math.abs(y-s.y);if(ds<2||c(x,y)!=="."||c(x,y-1)==="T"&&0||ent.some(o=>Math.abs(o.x-x)+Math.abs(o.y-y)<2))continue;let op=0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)op+=".=\"".includes(c(x+a,y+b));if(op<9)continue;if(!bst||ds<bst[2])bst=[x,y,ds]}
+   if(bst)ent.push({id:n+"_shop",t:"P",c:"man",x:bst[0],y:bst[1],hx:bst[0],hy:bst[1],dir:0,fr:0})}return{n,g,rows,th,ent:ent.filter(o=>!o.start),start:{x:s.x,y:s.y},R2}
 }
 const cellAt=(x,y)=>x<0||y<0||x>=MW||y>=MH?"T":F.g[y][x];
 const wall=(x,y)=>"T~hHxo".includes(cellAt(x,y));
@@ -177,18 +180,23 @@ function bake(){
     if(k==="h"){if(F.n===4)put(["desert",3,0],x*2+.5,y*2-1,3,5);else{put([["house",0,0],["house",8,0],["house",12,0]][hs++%3],x*2,y*2+1,4,3)}}
     if(k==="H")put(["desert",6,3],x*2,y*2,4,4)}
   if(F.n===4){c.globalCompositeOperation="multiply";c.fillStyle="#b9a4e6";c.fillRect(0,0,cv.width,cv.height);c.globalCompositeOperation="source-over"}
-  F.img=cv}
+  F.img=cv;
+  // いろを なくした マップ（かつと いろが もどる）
+  const gv=document.createElement("canvas");gv.width=cv.width;gv.height=cv.height;const q=gv.getContext("2d");q.drawImage(cv,0,0);const im=q.getImageData(0,0,gv.width,gv.height),p=im.data;for(let i=0;i<p.length;i+=4){const l=p[i]*.3+p[i+1]*.55+p[i+2]*.15;p[i]=p[i]*.22+l*.62+8;p[i+1]=p[i+1]*.22+l*.66+12;p[i+2]=p[i+2]*.22+l*.8+30}q.putImageData(im,0,0);F.gray=gv}
+const vivid=()=>S.cleared>F.n?1:Math.min(1,F.wins/NEED);
 
 /* ===== うごき ===== */
 let cvs,ctx,SC=3,keys=[],camX=0,camY=0,last=0,raf=0,parts=[],flash=0;
 const DIRS=[[0,1],[0,-1],[-1,0],[1,0]],WALK=.19;
-const saveField=()=>{if(F)(S.field=S.field||{})[F.n]={x:F.h.x,y:F.h.y,done:F.ent.filter(o=>o.gone).map(o=>o.id),wins:F.wins};save()};
+const saveField=()=>{if(F)(S.field=S.field||{})[F.n]={x:F.h.x,y:F.h.y,done:F.ent.filter(o=>o.gone).map(o=>o.id),wins:F.wins,sh:F.sh};save()};
 function enter(n,restart){
   if(restart&&S.field)delete S.field[n];
-  st=n;F=buildField(n);let d=(S.field||{})[n];if(d&&!(d.wins>=0))d=null;F.wins=d?d.wins:0;
+  st=n;F=buildField(n);let d=(S.field||{})[n];if(d&&!(d.wins>=0))d=null;F.wins=d?d.wins:0;F.sh=d?d.sh:0;F.col=vivid();
   if(d)F.ent.forEach(o=>{if(d.done.includes(o.id))o.gone=1});
   const p=d&&!wall(d.x,d.y)?d:F.start;F.h={x:p.x,y:p.y,px:p.x,py:p.y,dir:0,t:1,fr:0};F.f={x:p.x,y:p.y,px:p.x,py:p.y,left:1};
-  F.safe=6;F.path=[];parts=[...Array(26)].map(()=>[Math.random(),Math.random(),Math.random()]);bake();stage()}
+  F.safe=6;F.path=[];parts=[...Array(26)].map(()=>[Math.random(),Math.random(),Math.random()]);bake();const f=F;if(Object.values(PX).some(i=>!i.complete))loaded().then(()=>{if(F===f)bake()});
+  // バトルの えを さきに よみこむ
+  [me(),...STAGES[n].foes].forEach(bimg);["bg"+n,"bg"+n+"b"].forEach(bgimg);stage()}
 function stage(){
   scene="map";B=null;keys=[];const s=STAGES[st];bgm("s"+st);
   bar(`${st+1}. ${s.name}`,[["🗺 ちず",world],["🔄 やりなおす",askRestart],[S.mode==="tap"?"👆 タップ":"🎮 じゅうじキー",()=>{S.mode=S.mode==="tap"?"pad":"tap";F.path=[];save();stage()}]]);
@@ -223,11 +231,12 @@ function spotted(o,n){busy=true;sfx("alert");o.em=1;let i=0;
 function touch(o){
   keys=[];const l=o.line;
   if(o.t==="m"||o.t==="n")return encounter(o);
-  if(o.t==="N"){o.dir=[1,0,3,2][F.h.dir];return talk([l],"c_"+o.c)}
+  if(o.t==="N"){o.dir=[1,0,3,2][F.h.dir];return talk([l],{old:"p_old",woman:"p_woman",girl:"p_girl",man:"p_man",monk:"p_old"}[o.c])}
+  if(o.t==="P"){o.dir=[1,0,3,2][F.h.dir];return shop()}
   if(o.t==="K")return talk([STAGES[st].sign],me());
   if(o.t==="C"){o.gone=1;S.berry=(S.berry||0)+1;saveField();sfx("chest");return talk([T.chest],"berry")}
-  if(o.t==="g"){o.dir=[1,0,3,2][F.h.dir];return talk([T.grunt[+o.id.split("_")[1]%3]],"c_"+o.c,()=>encounter(o))}
-  if(o.t==="B")return F.wins<NEED?talk([T.boss],me()):talk([T.bossGo],o.foe,()=>encounter(o))}
+  if(o.t==="g"){o.dir=[1,0,3,2][F.h.dir];return talk([T.grunt[+o.id.split("_")[1]%3]],"p_grunt",()=>encounter(o))}
+  if(o.t==="B")return F.wins<NEED?talk([T.boss],me()):talk(STORY.boss[st],o.foe,()=>encounter(o))}
 function encounter(o){ // がめんが ピカッとして バトルへ
   busy=true;keys=[];const w=document.createElement("div");w.id="wipe";document.body.append(w);bgm(o.t==="B"?"boss":"battle");
   setTimeout(()=>{busy=false;battle(o)},620);setTimeout(()=>w.remove(),1000)}
@@ -244,7 +253,7 @@ function draw(){
   const c=ctx,h=F.h,W=cvs.width,H=cvs.height,L=(a,b,t)=>Math.round((a+(b-a)*t)*TS);c.imageSmoothingEnabled=false;
   const hx=L(h.px,h.x,h.t),hy=L(h.py,h.y,h.t),cl=(v,m)=>m<0?m>>1:Math.max(0,Math.min(m,v));
   camX=cl(hx+8-(W>>1),MW*TS-W);camY=cl(hy+8-(H>>1),MH*TS-H);
-  c.fillStyle="#22304a";c.fillRect(0,0,W,H);c.drawImage(F.img,-camX,-camY);
+  c.fillStyle="#22304a";c.fillRect(0,0,W,H);F.col+=(vivid()-F.col)*.02;if(F.col>.99)c.drawImage(F.img,-camX,-camY);else{c.drawImage(F.gray,-camX,-camY);halo(c,W,H,hx+8-camX,hy+8-camY)}
   const t=F.clock||0;
   // みずの きらめき
   for(let y=camY>>4;y<=(camY+H)>>4;y++)for(let x=camX>>4;x<=(camX+W)>>4;x++)if(cellAt(x,y)==="~"&&(x*7+y*11+Math.floor(t*1.6))%23===0){c.fillStyle=F.n===3?"#ffe08a":"#ffffffc0";c.fillRect(x*16+5-camX,y*16+7-camY,5,1);c.fillRect(x*16+7-camX,y*16+9-camY,4,1)}
@@ -264,20 +273,22 @@ function draw(){
   D.sort((a,b)=>a[0]-b[0]).forEach(d=>d[1]());
   // くさむらでは あしもとが かくれる
   if(cellAt(h.x,h.y)==='"'&&F.n!==3){const e=F.th.enc;c.drawImage(PX[e[0]],e[1]*16,e[2]*16+9,16,7,h.x*16-camX,h.y*16+9-camY,16,7)}
-  c.fillStyle=F.th.fx;parts.forEach((p,i)=>{const s=.01+p[2]*.02,up=F.n>2?-1:1,X=((p[0]+Math.sin(t+i)*.01+t*s*.6)%1)*W,Y=(((p[1]+up*t*s)%1)+1)%1*H;c.globalAlpha=.35+.35*Math.sin(t*2+i);c.fillRect(X|0,Y|0,i%3?1:2,i%3?1:2)});c.globalAlpha=1}
+  c.fillStyle=F.th.fx;parts.forEach((p,i)=>{const s=.01+p[2]*.02,up=F.n>2?-1:1,X=((p[0]+Math.sin(t+i)*.01+t*s*.6)%1)*W,Y=(((p[1]+up*t*s)%1)+1)%1*H;c.globalAlpha=.35+.35*Math.sin(t*2+i);c.fillRect(X|0,Y|0,i%3?1:2,i%3?1:2)});c.globalAlpha=1;light(c,W,H,t,hx+8-camX,hy+4-camY)}
+// しゅじんこうの まわりから いろが もどる（かつたびに ひろがる）
+let hv=null,sv=null;
+function shade(){if(sv)return sv;sv=document.createElement("canvas");sv.width=sv.height=64;const q=sv.getContext("2d"),g=q.createRadialGradient(32,32,8,32,32,32);g.addColorStop(0,"#0a2040");g.addColorStop(1,"#0a204000");q.fillStyle=g;q.fillRect(0,0,64,64);return sv}
+function halo(c,W,H,x,y){if(!hv||hv.width!==W||hv.height!==H){hv=document.createElement("canvas");hv.width=W;hv.height=H}
+  const q=hv.getContext("2d"),R=H*.42+Math.hypot(W,H)*1.05*F.col+Math.sin((F.clock||0)*1.5)*3,g=q.createRadialGradient(x,y,R*.45,x,y,R);g.addColorStop(0,"#000");g.addColorStop(1,"#0000");
+  q.globalCompositeOperation="copy";q.drawImage(F.img,-camX,-camY);q.globalCompositeOperation="destination-in";q.fillStyle=g;q.fillRect(0,0,W,H);c.drawImage(hv,0,0)}
+/* ひかりと かげ（くもの かげ・こもれび・ようがんの あかり・おしろの くらやみ） */
+function light(c,W,H,t,hx,hy){
+  if(F.n<3){for(let i=0;i<4;i++){const x=((i*211+t*9)%(W+260))-130,y=(i*97+31)%H,r=54+i*12;c.globalAlpha=.3;const s=shade();c.drawImage(s,x-r,y-r*.45,r*2,r*.9);c.drawImage(s,x-r*.1,y-r*.25,r*1.5,r*.8)}}
+  c.globalCompositeOperation="lighter";
+  if(F.n===1)for(let i=0;i<4;i++){const x=(i*113+40-camX*.3%113+W)%(W+80)-20;c.globalAlpha=.05+.035*Math.sin(t*.8+i*2);c.fillStyle="#fff2a0";c.beginPath();c.moveTo(x,0);c.lineTo(x+26,0);c.lineTo(x-40,H);c.lineTo(x-90,H);c.fill()}
+  if(F.n===0||F.n===2){c.globalAlpha=.16;const r=H*.9;c.drawImage(glow("#ffe9a0"),W-r*.8,-r*.7,r*1.5,r*1.5)}
+  if(F.n===3){c.globalAlpha=.16+.05*Math.sin(t*2);for(let y=camY>>4;y<=(camY+H)>>4;y+=2)for(let x=camX>>4;x<=(camX+W)>>4;x+=2)if(cellAt(x,y)==="~")c.drawImage(glow("#ff6a1a"),x*16-camX-24,y*16-camY-24,64,64)}
+  c.globalCompositeOperation="source-over";
+  const k=F.n===4?.62:.3;c.globalAlpha=1;if(!F.vg||F.vg.w!==W){const g=c.createRadialGradient(0,0,F.n===4?26:H*.45,0,0,F.n===4?H*.72:Math.hypot(W,H)*.6);g.addColorStop(0,"#0a082000");g.addColorStop(1,`rgba(10,8,38,${k})`);F.vg={g,w:W}}
+  c.save();c.translate(F.n===4?hx:W/2,F.n===4?hy:H/2);c.fillStyle=F.vg.g;c.fillRect(-W*1.5,-H*1.5,W*3,H*3);c.restore()}
 function loop(now){if(scene!=="map"||!cvs.isConnected)return;const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);if(scene==="map")draw();raf=requestAnimationFrame(loop)}
 
-/* ===== バトルの はいけい（ドット絵） ===== */
-function drawArena(cv){
-  const W=cv.width=256,H=cv.height=Math.max(96,Math.min(220,Math.round(256*cv.clientHeight/Math.max(1,cv.clientWidth)))),c=cv.getContext("2d"),th=THEME[st],hz=Math.round(H*.42),r=rng(st+9);c.imageSmoothingEnabled=false;
-  th.sky.forEach((k,i)=>{c.fillStyle=k;c.fillRect(0,Math.round(hz*i/4),W,Math.ceil(hz/4)+1);if(i)for(let x=0;x<W;x+=2)c.fillRect(x,Math.round(hz*i/4)-1,1,1)});
-  if(st===2){c.fillStyle="#2f8fc8";c.fillRect(0,hz-14,W,14);c.fillStyle="#bfeaff";for(let i=0;i<30;i++)c.fillRect(r()*W|0,hz-13+r()*12|0,6,1)}
-  else for(let x=0;x<W;x++){c.fillStyle=th.hill;const y=10+Math.round(Math.sin(x/23)*6+Math.sin(x/9+2)*2);c.fillRect(x,hz-y,1,y)}
-  if(st===3){c.fillStyle="#4a3442";for(let i=0;i<34;i++)c.fillRect(128-6-i,hz-40+i,12+i*2,1);c.fillStyle="#ff8a3c";c.fillRect(122,hz-40,12,3);c.fillRect(126,hz-37,3,12)}
-  if(st===4)c.drawImage(PX.desert,96,48,64,64,96,hz-60,64,64);
-  if(th.tree.length&&st!==3)for(let x=-8;x<W;x+=26){const s=th.tree[0];c.drawImage(PX[s[0]],s[1]*16,s[2]*16,32,32,x,hz-27+(r()*4|0),32,32)}
-  if(st===2)for(const x of[4,218])c.drawImage(PX.desert,160,160,32,32,x,hz-24,32,32);
-  const n=H-hz;for(let i=0;i<n;i++){c.fillStyle=th.gr[(Math.floor(i*i/40)+i>>2)%2];c.fillRect(0,hz+i,W,1)}
-  for(let i=0;i<46;i++){c.fillStyle="#ffffff30";c.fillRect(r()*W|0,hz+4+r()*(n-6)|0,3,1)}
-  const pl=(x,y,w,h)=>{c.fillStyle="#0003";c.beginPath();c.ellipse(x,y+2,w,h,0,0,7);c.fill();c.fillStyle=th.gr[1];c.beginPath();c.ellipse(x,y,w,h,0,0,7);c.fill();c.fillStyle="#ffffff38";c.beginPath();c.ellipse(x,y-1,w-5,h-3,0,0,7);c.fill()};
-  pl(188,H*.60,54,9);pl(68,H*.95,62,11)}

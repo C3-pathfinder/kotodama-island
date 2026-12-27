@@ -43,13 +43,13 @@ rock:{n:"ドスコイノシ",d:"いわの せなかで まっすぐ はしる"},
 crumb:{n:"オバケシ",d:"くしゃくしゃの かみの おばけ"},ink:{n:"ピコピコン",d:"そらから きた ふしぎな こ"},rabbit:{n:"ピョンタロ",d:"よつばが だいすきな ウサギ"},frog:{n:"ゲコスケ",d:"うたが だいすきな カエル"},squirrel:{n:"ドングリス",d:"どんぐりを あつめる リス"},fox:{n:"コンキチ",d:"いたずらずきな キツネ"},penguin:{n:"ペタペン",d:"マフラーが じまんの ペンギン"},octo:{n:"スミタコン",d:"8ぽんあしで おどる タコ"},dino:{n:"クビナガン",d:"とおくまで みえる きょうりゅう"},kaba:{n:"カバドッシ",d:"どっしり ちからもち"},uni:{n:"キラコーン",d:"すいしょうの つのが ひかる シカ"},squid:{n:"イカスミン",d:"とんがりぼうしの らくがきイカ"},
 king:{n:"ケシキング",d:"ケシケシだんの おうさま"},hero:{n:"きみ"}};
 const PARTNERS=["mokorin","kantera","dongura"];
-const src=n=>n.startsWith("c_")?`assets/px/c/${n.slice(2)}.png`:`assets/px/i/${n==="berry"?"cherry_blossom":n}.png`;
-const img=(n,cls="",attr="")=>n.startsWith("c_")?`<span class="chr ${cls}" style="background-image:url(${src(n)})"></span>`:n==="berry"?`<span class="berry ${cls}">🍎</span>`:`<img src="${src(n)}" class="${cls}" alt="${MON[n]?MON[n].n:""}" draggable="false" ${attr}>`;
+const src=n=>n.startsWith("p_")?`assets/px/p/${n}.png`:n.startsWith("c_")?`assets/px/c/${n.slice(2)}.png`:`assets/px/i/${n==="berry"?"it_berry":n}.png`;
+const img=(n,cls="",attr="")=>n.startsWith("c_")?`<span class="chr ${cls}" style="background-image:url(${src(n)})"></span>`:`<img src="${src(n)}" class="${cls}" alt="${MON[n]?MON[n].n:""}" draggable="false" ${attr}>`;
 const im=(n,x,y,s,cls="")=>`<image href="${src(n)}" x="${x}" y="${y}" width="${s}" height="${s}" class="${cls}"/>`;
 
 /* ===== ほぞん・おと・こえ ===== */
 const KEY="kotodama-save";
-const fresh=()=>({partner:null,cleared:0,friends:[],field:{},evo:false,berry:1,exp:0,review:[],mode:"tap",sound:true,voice:true});
+const fresh=()=>({partner:null,cleared:0,friends:[],field:{},evo:false,berry:1,lens:1,bell:1,coin:0,sup:null,exp:0,review:[],mode:"tap",sound:true,voice:true});
 let S=fresh();
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"));S.review=S.review.filter(q=>q.lv)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -78,9 +78,7 @@ const T={ // うごく ぶんしょう（おんせいも ここから つくる�
   again:"もういっかい ちょうせんだ！",
   won:f=>`やった！ ${MON[f].n}に かった！`,
   friend:f=>`${MON[f].n}が なかまに なった！ ずかんに のったよ。`,
-  shard:i=>`ことだまの カケラを てにいれた！ つぎは ${STAGES[i+1].name}だ！`,
   boss:"ボスだ！ もっと モンスターに かって、つよくなってから こよう！",
-  bossGo:"よく ここまで きたな！ さいごの しょうぶだ！",
   grunt:["ケシケシだん だぞ！ もじを ぜんぶ けしちゃうぞ！","みつけたぞ！ ここは とおさない！","ぼくたちに かてるかな？ しょうぶだ！"],
   gruntEnd:"まいった！ きみ、もんだいが とくいなんだね。",
   chest:"たからばこだ！ きのみを 1こ みつけた！ バトルで つかうと げんきに なるよ。",
@@ -92,10 +90,8 @@ const T={ // うごく ぶんしょう（おんせいも ここから つくる�
   npc:[["くさむらを あるくと、モンスターが とびだすよ。きをつけてね。","ボスは ずっと みぎの したに いるよ。まずは なかまを ふやそう！"],["もりの おくには、たからばこが かくれて いるんだって。"],["すなはまは ひろいねえ。ボスは みぎしたの はまべに いたよ。"],["あついから みずを のんでね。ボスは みぎうえの やまの てっぺんだよ。"],["おしろの まえに、ケシキングが いるよ。きみなら かてる！"]],
   yomi:"この かんじの よみかたは？",
   kaki:e=>`${e.r[0]+e.o}、の かんじは どれ？`,
-  open:["ここは ことだま島。もじと すうじの ちからで みんな なかよく くらしていた。","ところが あるひ、ケシケシだんが 島じゅうの もじと すうじを けしてしまった！","とりもどせるのは きみだけ。いっしょに いく あいぼうを えらぼう！"],
   reset:"いままでの きろくと なかまが ぜんぶ きえるよ。ほんとうに さいしょから やりなおす？",
-  restart:"どこから やりなおす？",
-  end:"おめでとう！ 島に もじと すうじが もどった！"};
+  restart:"どこから やりなおす？"};
 
 /* ===== もんだい ===== */
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[R(0,a.length-1)];
@@ -143,9 +139,9 @@ function makeQ(lv,kind){
 }
 // おんせいを つくるための ぶんしょう いちらん
 function allTexts(){
-  const t=[...T.open,T.again,T.boss,T.bossGo,...T.grunt,T.gruntEnd,T.chest,T.eat,T.up,T.heart,...T.npc.flat(),T.yomi,T.reset,T.restart,T.end],told=new Set();
+  const t=[...storyTexts().map(x=>x[0]),T.again,T.boss,...T.grunt,T.gruntEnd,T.chest,T.eat,T.up,T.heart,...T.npc.flat(),T.yomi,T.reset,T.restart],told=new Set();
   PARTNERS.forEach(p=>{t.push(T.glow(p),T.evo(p));[p,p+"2"].forEach(q=>t.push(T.join(q),T.hit(q),T.tired(q)))});
-  STAGES.forEach((s,i)=>{t.push(...s.intro,s.sign,s.end);if(i<4)t.push(T.shard(i));s.foes.forEach(f=>t.push(T.won(f),T.friend(f)))});
+  STAGES.forEach((s,i)=>{t.push(...s.intro,s.sign);s.foes.forEach(f=>t.push(T.won(f),T.friend(f)))});
   for(const k in POOL)POOL[k].forEach(p=>{const q=mathQ(k,p);t.push(q.read);told.add(q.told)});
   [...KANJI.flat(),...KANJI2].forEach(e=>{t.push(T.kaki(e));told.add(e.r[0]+e.o)});
   told.forEach(a=>t.push(T.miss(a)));return[...new Set(t)];
@@ -159,10 +155,12 @@ function bar(title,btns=[]){
   btns.concat([[S.sound?"🔊 おと":"🔇 おと",()=>{S.sound=!S.sound;save();bgm();bar(title,btns)}],[S.voice?"🗣 こえ：あり":"🗣 こえ：なし",()=>{S.voice=!S.voice;save();say("");bar(title,btns)}]])
   .forEach(([t,f])=>{const e=document.createElement("button");e.textContent=t;e.onclick=f;b.append(e)});
 }
-function talk(lines,face,done){
-  busy=true;let i=0;const d=$("#dlg");F&&(F.path=[]);$("#dface").innerHTML=img(face,"bob");
-  const show=()=>{$("#dtext").textContent=lines[i];say(lines[i])};
-  $("#dnext").onclick=()=>{beep([520]);if(++i<lines.length)show();else{d.classList.remove("on");busy=false;say("");done&&done()}};
+function talk(lines,face,done){ // lines: ことば または [だれ, ことば]
+  busy=true;let i=0,tm=0,full="";const d=$("#dlg");F&&(F.path=[]);
+  const show=()=>{const l=lines[i],w=Array.isArray(l)?l[0]:null,W=w&&WHO[w],fc=w===null?face:W?W[1]:w,nm=W?W[0]:MON[fc]?MON[fc].n:"";full=w===null?l:l[1];
+    $("#dface").innerHTML=fc?img(fc,fc.startsWith("p_")?"port":"bob"):"";$("#dname").textContent=nm;$("#dname").style.display=nm?"":"none";
+    const e=$("#dtext");e.textContent=full;say(full);clearInterval(tm);let n=0;const c=[...full];e.innerHTML=`<span></span><span class="hid"></span>`;const[x,y]=e.children;const put=()=>{x.textContent=c.slice(0,n).join("");y.textContent=c.slice(n).join("")};put();tm=setInterval(()=>{n+=1;put();if(n>=c.length)clearInterval(tm)},34);show.more=()=>n<c.length&&(n=c.length,put(),clearInterval(tm),true)};
+  $("#dnext").onclick=()=>{if(!window.TESTSPD&&show.more())return;clearInterval(tm);beep();if(++i<lines.length)show();else{d.classList.remove("on");busy=false;say("");done&&done()}};
   d.classList.add("on");show();$("#dnext").focus();
 }
 function choice(text,opts){ // opts: [ことば, うごき, めだたせる]
@@ -175,100 +173,42 @@ function askReset(){choice(T.reset,[["やめる",null,true],["ぜんぶ けし�
 function resetAll(){S=Object.assign(fresh(),{mode:S.mode,sound:S.sound,voice:S.voice});save();title();opening()}
 function askRestart(){choice(T.restart,[["やめる",null,true],["この ステージの さいしょから",()=>{enter(st,true)}],["ゲームの さいしょから",askReset]])}
 function title(){
-  scene="title";bar("");bgm("title");
-  view.innerHTML=`<div class="center"><h1>ことだま島の<br>ぼうけん</h1><div class="row">${PARTNERS.map(p=>img(p,"bob",'width="150" height="150"')).join("")}</div><div class="row">${S.partner?'<button class="main" id="go">つづきから ▶</button><button id="new">🔄 さいしょから</button>':'<button class="main" id="go">ぼうけんに でかける ▶</button>'}</div><small class="credit">ドット絵・おんがく: Ninja Adventure (CC0)　アイコン: Fluent Emoji © Microsoft (MIT)　モンスター: オリジナル (SDXL で せいさく)　こえ: Amazon Polly</small></div>`;
-  $("#go").onclick=()=>{beep([520,660,780]);S.partner?world():opening()};
+  scene="title";B=null;bar("");bgm("title");
+  view.innerHTML=`<div id="cut" class="ttl"><img src="assets/px/bg/title.webp" alt=""></div><div class="center front"><h1>ことだま島の<br>ぼうけん</h1><div class="row">${S.partner?'<button class="main" id="go">つづきから ▶</button><button id="new">さいしょから</button>':'<button class="main" id="go">ぼうけんに でかける ▶</button>'}</div><small class="credit">マップ・おんがく: Ninja Adventure (CC0)　アイコン: Fluent Emoji © Microsoft (MIT)　モンスターと はいけい: SDXLで せいさく　こえ: Amazon Polly</small></div>`;
+  $("#go").onclick=()=>{beep();S.partner?world():opening()};
   if($("#new"))$("#new").onclick=askReset;
 }
-function opening(){talk(T.open,"hero",choose)}
+function opening(){chain(STORY.op,choose)}
 function choose(){
   scene="choose";bar("あいぼうを えらぼう");
   view.innerHTML=`<div class="center"><h2 class="white">だれと いく？</h2><div class="row">${PARTNERS.map(p=>`<button class="card" data-p="${p}">${img(S.evo?p+"2":p,"bob")}<b>${MON[S.evo?p+"2":p].n}</b><small>${MON[S.evo?p+"2":p].d}</small></button>`).join("")}</div></div>`;
-  view.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{S.partner=b.dataset.p;[S.partner,me()].forEach(p=>S.friends.includes(p)||S.friends.push(p));save();beep([520,660,780,1040]);talk([T.join(me())],me(),world)});
+  view.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{S.partner=b.dataset.p;[S.partner,me()].forEach(p=>S.friends.includes(p)||S.friends.push(p));save();beep([520,660,780,1040]);const f=!S.met;S.met=1;save();talk(f?[T.join(me()),...STORY.first]:[T.join(me())],me(),world)});
 }
 function world(){
   if(F&&scene==="map")saveField();scene="world";B=null;bgm("title");
   bar("ことだま島 ちず",[["📖 ずかん",dex],["🤝 あいぼう",choose],["🔄 さいしょから",askReset]]);
-  const pts=STAGES.map(s=>`${s.pos[0]*9},${s.pos[1]*6}`).join(" ");
-  view.innerHTML=`<div id="world"><svg viewBox="0 0 900 600" preserveAspectRatio="none"><defs><radialGradient id="sea"><stop offset="0" stop-color="#7fe0f2"/><stop offset="1" stop-color="#2f9fd8"/></radialGradient><linearGradient id="isl" x2="1" y2=".3"><stop offset="0" stop-color="#a7e07c"/><stop offset=".5" stop-color="#7cc96a"/><stop offset=".72" stop-color="#c99a72"/><stop offset="1" stop-color="#a493cf"/></linearGradient></defs>
-  <rect width="900" height="600" fill="url(#sea)"/><g fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="5" stroke-linecap="round"><path d="M40 60q14-12 28 0t28 0M780 70q14-12 28 0t28 0M50 560q14-12 28 0t28 0M800 565q14-12 28 0t28 0M420 40q14-12 28 0t28 0"/></g>
-  <path id="land" d="M60 400C20 250 150 110 320 90C450 60 560 60 680 80C830 100 890 230 865 380C850 520 720 550 580 560C420 580 330 560 230 555C130 550 80 500 60 400Z" fill="#fbe7b2" stroke="#ffffff90" stroke-width="16"/><path d="M85 395C50 265 170 135 325 115C450 85 560 85 675 105C805 125 860 235 838 370C825 490 710 520 640 470C560 430 450 430 400 500C340 545 300 530 235 530C150 525 100 480 85 395Z" fill="url(#isl)"/>
-  <polyline points="${pts}" fill="none" stroke="#fff8e0" stroke-width="12" stroke-dasharray="2 24" stroke-linecap="round"/>
-  ${[["evergreen_tree",220,150],["evergreen_tree",400,120],["evergreen_tree",250,250],["deciduous_tree",110,290],["tulip",260,470],["cherry_blossom",105,470],["palm_tree",400,480],["palm_tree",590,475],["stone",680,110],["stone",530,150],["candle",800,280],["cloud",700,30],["cloud",60,110]].map(d=>im(d[0],d[1],d[2],d[0]==="cloud"?100:62)).join("")}</svg>
+  const lt=["ケシくんへ","いつも いっしょに あそんでくれて ありがとう。","もじが よめなくても、だいじょうぶ。","わたしが おしえて あげるから、","あした がっこうで まってるね。コトより"];
+  view.innerHTML=`<div id="world"><img id="wmap" src="assets/px/bg/world.webp" alt=""><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${STAGES.map(s=>s.pos.join()).join(" ")}" fill="none" stroke="#fff8e0" stroke-width="5" vector-effect="non-scaling-stroke" stroke-dasharray="1 13" stroke-linecap="round"/></svg>
+  <div id="purse">${img("it_coin")} ${S.coin||0}</div>
+  ${S.fin?`<button class="node" id="tw" style="left:50%;top:14%">${img("it_tower")}<span>ことだまタワー${S.tower?` ${S.tower}かい`:""}</span></button>`:""}
+  ${S.cleared?`<button id="letter">${img("it_letter")}<span>てがみ ${Math.min(5,S.cleared)}/5</span></button>`:""}
   ${STAGES.map((s,i)=>`<button class="node ${i===S.cleared?"now":""}" data-s="${i}" ${i>S.cleared?"disabled":""} style="left:${s.pos[0]}%;top:${s.pos[1]}%">${img(s.icon)}<span>${s.name}</span>${i<S.cleared?img("star","mk"):i>S.cleared?img("locked","mk"):""}</button>`).join("")}</div>`;
+  if($("#tw"))$("#tw").onclick=tower;if($("#letter"))$("#letter").onclick=()=>{$("#atext").innerHTML=`<span class="paper">${lt.map((x,i)=>i<S.cleared?x:"？？？？？？").join("<br>")}</span>`;busy=true;sfx("ok");$("#abtns").innerHTML="";const b=document.createElement("button");b.className="main";b.textContent="とじる";b.onclick=()=>{$("#ask").classList.remove("on");busy=false};$("#abtns").append(b);$("#ask").classList.add("on")};
   view.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const n=+b.dataset.s,first=!(S.field||{})[n];sfx("ok");enter(n);if(first)talk(STAGES[n].intro,me(),saveField)});
 }
 function dex(){
   scene="dex";const ids=Object.keys(MON).filter(m=>m!=="hero"),n=ids.filter(m=>S.friends.includes(m)).length;
   bar(`ずかん ${n} / ${ids.length}`,[["← もどる",world]]);
-  view.innerHTML=`<div class="row dex">${ids.map(m=>{const h=S.friends.includes(m);return`<div class="card ${h?"":"unknown"}"><img src="${src(m)}" alt="${h?MON[m].n:"？？？"}"><b>${h?MON[m].n:"？？？"}</b><small>${h?MON[m].d:""}</small></div>`}).join("")}</div>`;
+  view.innerHTML=`<p class="white tip">カードを タップすると、バトルの おうえんに えらべるよ</p><div class="row dex">${ids.map(m=>{const h=S.friends.includes(m),on=S.sup===m;return`<button class="card ${h?"":"unknown"} ${on?"on":""}" data-m="${m}" ${h?"":"disabled"}><img src="${src(m)}" alt=""><b>${h?MON[m].n:"？？？"}</b><small>${h?MON[m].d:""}</small>${h?`<em class="r-${roleOf(m)}">${on?"★ ":""}${ROLEN[roleOf(m)]}</em>`:""}</button>`}).join("")}</div>`;
+  view.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{S.sup=b.dataset.m;save();sfx("chest");const y=view.scrollTop;dex();view.scrollTop=y;say(T.supSet(S.sup))});
 }
 
-/* ===== バトル ===== */
-const hearts=(n,m=3)=>[...Array(m)].map((_,i)=>img("red_heart",i<n?"":"off")).join("");
-function battle(o){
-  scene="battle";const foe=o.foe,lv=o.lv,mh=maxHp();bgm(o.t==="B"?"boss":"battle");
-  B={o,foe,lv,eh:3,ph:mh,mh,n:R(0,1),lock:false};
-  bar(`${o.t==="B"?"ボスバトル！":o.t==="g"?"ケシケシだんと しょうぶ！":"バトル！"} ${"★".repeat(lv)+"☆".repeat(3-lv)}`,[["← にげる",()=>{F.safe=6;stage()}]]);
-  view.innerHTML=`<div id="battle"><div id="arena"><canvas id="bgc"></canvas><div class="tag tfoe">${MON[foe].n}<div class="hearts" id="eh"></div></div><div class="act foe" id="foe"><div class="noflip">${img(foe,"bob")}</div></div><div class="act me" id="me"><div class="flip">${img(me(),"bob")}</div></div><div class="tag tme">${MON[me()].n} <small>Lv${lvOf()}</small><div class="hearts" id="ph"></div><button id="berry"></button></div></div><div id="q" aria-live="polite"></div><div id="choices"></div></div>`;
-  drawArena($("#bgc"));$("#berry").onclick=eat;ask();
-}
-function showHp(){$("#ph").innerHTML=hearts(B.ph,B.mh);$("#eh").innerHTML=hearts(B.eh);const b=$("#berry");b.textContent=`🍎×${S.berry||0}`;b.disabled=!(S.berry>0)||B.ph>=B.mh}
-function eat(){if(!(S.berry>0)||B.ph>=B.mh||B.ph<1)return;S.berry--;B.ph++;save();sfx("heal");showHp();say(T.eat)}
-function ask(){
-  showHp();
-  // まちがえた もんだいは すこし あけて もう一度（いまの レベルまでの ものだけ）
-  const r=S.review.findIndex(q=>q.lv<=B.lv&&(q.wait=(q.wait||0)-1)<0);
-  B.q=r>=0?S.review.splice(r,1)[0]:makeQ(B.lv,B.n++%2?"math":"kanji");
-  B.q.opts=shuffle(B.q.opts);save();B.lock=false;
-  $("#q").innerHTML=`<div>${r>=0?"🔁 もういちど！ ":""}${B.q.small}</div><div class="big">${B.q.big}</div>`;
-  $("#choices").innerHTML="";
-  B.q.opts.forEach(o=>{const b=document.createElement("button");b.textContent=o;b.onclick=()=>answer(o,b);$("#choices").append(b)});
-  say(B.q.read);
-}
-function anim(sel,cls){const e=$(sel);e.classList.remove("atkR","atkL","hit");void e.offsetWidth;e.classList.add(cls)}
-function fx(right){document.querySelectorAll(".fx").forEach(e=>e.remove());$("#arena").insertAdjacentHTML("beforeend",img(right?"glowing_star":"fire","fx "+(right?"flyR":"flyL"))+img("collision","fx boom",`style="${right?"left:62%;top:16%":"left:14%;top:52%"}"`))}
-function answer(o,btn){
-  if(B.lock)return;B.lock=true;const b=B,q=b.q,ok=o===q.ans,later=(f,t)=>setTimeout(()=>{if(B===b)f()},t);
-  $("#choices").querySelectorAll("button").forEach(x=>{x.disabled=true;if(x.textContent===q.ans)x.classList.add("good")});
-  fx(ok);
-  if(ok){
-    b.eh--;anim("#me","atkR");anim("#foe","hit");sfx("magic");later(()=>sfx("hit"),600);
-    $("#q").innerHTML=`<h2>⭕ ${T.hit(me())}</h2>`;later(showHp,700);say(T.hit(me()));
-    later(b.eh?ask:win,3000);
-  }else{
-    btn.classList.add("bad");b.ph--;anim("#foe","atkL");anim("#me","hit");later(()=>sfx("bad"),600);
-    S.review.push(Object.assign({},q,{wait:2}));save();later(showHp,700);
-    $("#q").innerHTML=`<div>おしい！ ${MON[b.foe].n}の こうげき！</div><div class="big">${q.big} → ${q.ans}</div><button class="main" id="nx">つぎへ ▶</button>`;
-    say(T.miss(q.told));
-    $("#nx").onclick=()=>{if(B===b)b.ph?ask():lose()};$("#nx").focus();
-  }
-}
-function lose(){const o=B.o;talk([T.tired(me()),T.again],me(),()=>battle(o))}
-function win(){
-  const{o,foe}=B,boss=o.t==="B",isNew=!S.friends.includes(foe),lv0=lvOf(),hp0=maxHp();sfx(boss?"clear":"win");
-  if(isNew)S.friends.push(foe);S.exp=(S.exp||0)+(boss?3:1);F.wins++;if(o.t!=="w")o.gone=1;F.safe=7;
-  const first=boss&&S.cleared===st;
-  if(boss){S.cleared=Math.max(S.cleared,st+1);delete S.field[st];F.done=1;save()}else saveField();
-  const lines=[T.won(foe)];
-  if(o.t==="g")lines.push(T.gruntEnd);
-  if(boss)lines.push(STAGES[st].end);
-  if(isNew)lines.push(T.friend(foe));
-  if(lvOf()>lv0){lines.push(T.up);if(maxHp()>hp0)lines.push(T.heart)}
-  if(first&&st<4)lines.push(T.shard(st));
-  const next=!boss?stage:st===4?ending:world;
-  talk(lines,foe,!S.evo&&lvOf()>=EVO?()=>evolve(next):next);
-}
+/* ===== しんか ===== */
 function evolve(next){ // しんかの ばめん
   const p=S.partner;scene="evo";B=null;bar("しんか！");
   view.innerHTML=`<div class="center"><div id="evo"><i></i>${img(p,"from")}${img(p+"2","to")}</div></div>`;
   talk([T.glow(p)],p,()=>{busy=true;$("#evo").classList.add("go");sfx("magic");
     setTimeout(()=>{$("#evo").className="done";S.evo=true;S.friends.includes(p+"2")||S.friends.push(p+"2");save();sfx("clear");talk([T.evo(p)],p+"2",next)},4200)});
-}
-function ending(){
-  scene="end";B=null;bgm("end");bar("おめでとう！");
-  view.innerHTML=`<div class="center"><h1>おめでとう！</h1><h2 class="white">島に もじと すうじが もどった！</h2><div class="row">${["party_popper",me(),"hero","king","trophy"].map(m=>img(m,"bob",'width="130" height="130"')).join("")}</div><p style="font-size:1.3rem;line-height:1.8">ケシキングも ともだちに なって、<br>みんなで もじの べんきょうを はじめたよ。</p><button class="main" id="ok">ちずへ もどる</button></div>`;
-  say(T.end);$("#ok").onclick=world;
 }
 const KEYS={ArrowDown:0,ArrowUp:1,ArrowLeft:2,ArrowRight:3,s:0,w:1,a:2,d:3};
 addEventListener("keydown",e=>{
