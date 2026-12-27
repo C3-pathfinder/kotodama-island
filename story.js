@@ -43,8 +43,8 @@ Object.assign(T,{
 // おんせいを つくる ぶんしょうと、はなす ひと
 function storyTexts(){const o=[],add=l=>l.forEach(([w,t])=>o.push([t,w]));
   STORY.op.forEach(s=>add(s[1]));add(STORY.first);["rival","rivalEnd","boss"].forEach(k=>STORY[k].forEach(add));STORY.end.forEach(s=>add(s[1]));add(STORY.past[1]);add(STORY.fin[1]);
-  Object.keys(MON).filter(m=>m!=="hero"&&!/2$/.test(m)&&!PARTNERS.includes(m)).forEach(m=>o.push([T.appear(m),""],[T.sup(m),""],[T.supSet(m),""]));PARTNERS.forEach(p=>[p,p+"2"].forEach(q=>o.push([T.ult(q),""],[T.sup(q),""],[T.supSet(q),""])));
-  ["lens","bell","full","boss2","supTip"].forEach(k=>o.push([T[k],""]));o.push([T.king2,"king"]);["shop","buy","poor"].forEach(k=>o.push([T[k],"shop"]));["tower","towerRec","towerEnd"].forEach(k=>o.push([T[k],"koto"]));return o}
+  Object.keys(MON).filter(m=>m!=="hero"&&!/2$/.test(m)&&!PARTNERS.includes(m)).forEach(m=>o.push([T.appear(m),""],[T.sup(m),""],[T.supSet(m),""],[T.fightSet(m),""],[T.hit(m),""],[T.ult(m),""],[T.tired(m),""]));PARTNERS.forEach(p=>[p,p+"2"].forEach(q=>o.push([T.fightSet(q),""],[T.ult(q),""],[T.sup(q),""],[T.supSet(q),""])));
+  ["team","lens","bell","full","boss2","supTip"].forEach(k=>o.push([T[k],""]));o.push([T.king2,"king"]);["shop","buy","poor"].forEach(k=>o.push([T[k],"shop"]));["tower","towerRec","towerEnd"].forEach(k=>o.push([T[k],"koto"]));return o}
 
 /* ===== ばめん ===== */
 function cut(cg,lines,next){ // 1まいえ ＋ セリフ
@@ -58,7 +58,7 @@ function bossEnd(s,first){
   bgm("end");const L=[STORY.end[s]];if(s===3)L.push(STORY.past);chain(L,s===4?ending:world)}
 function ending(){bgm("end");S.fin=1;save();cut(STORY.fin[0],STORY.fin[1],credits)}
 function credits(){scene="end";bar("おめでとう！");
-  view.innerHTML=`<div id="cut"><img src="assets/px/bg/op1.webp" alt=""></div><div class="center fin"><h1>おしまい</h1><div class="row">${[me(),...S.friends.filter(f=>!PARTNERS.includes(f)&&!/2$/.test(f)).slice(-7)].map(m=>img(m,"bob",'width="96" height="96"')).join("")}</div><button class="main" id="ok">ちずへ もどる ▶</button></div>`;
+  view.innerHTML=`<div id="cut"><img src="assets/px/bg/op1.webp" alt=""></div><div class="center fin"><h1>おしまい</h1><div class="row">${[me(),...S.friends.filter(f=>f!==me()&&!PARTNERS.includes(f)&&!/2$/.test(f)).slice(-7)].map(m=>img(m,"bob",'width="96" height="96"')).join("")}</div><button class="main" id="ok">ちずへ もどる ▶</button></div>`;
   $("#ok").onclick=world}
 /* おみせ */
 function shop(say1=T.shop){

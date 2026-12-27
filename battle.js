@@ -21,7 +21,7 @@ const hOf=a=>(a.im.naturalHeight||90)*a.s,mid=a=>({x:a.x+a.dx,y:a.y+a.dy-hOf(a)*
 const tw=(d,f,e)=>new Promise(r=>{if(A)A.tw.push({d,t:0,f:f||(()=>{}),e:e||(x=>x),r})}),nap=d=>tw(d);
 const eOut=x=>1-(1-x)**3,eIn=x=>x*x*x,eBack=x=>1+2.7*(x-1)**3+1.7*(x-1)**2,rnd=(a,b)=>a+Math.random()*(b-a);
 function arenaSize(){if(!A||!A.cv.isConnected)return;const w=A.cv.clientWidth,h=A.cv.clientHeight,d=Math.min(2,devicePixelRatio||1);A.k=Math.max(.5,Math.min(h/188,w/250));A.cv.width=w*d;A.cv.height=h*d;A.kd=A.k*d;A.W=w/A.k;A.H=h/A.k;
-  const g=Math.max(0,A.H-188);const nh=A.foe.im.naturalHeight||90,nw=A.foe.im.naturalWidth||90;A.foe.s=Math.min(A.foe.s0,(A.H-40)/nh,A.W*.46/nw);A.me.s=Math.min(A.me.s0,A.W*.46/(A.me.im.naturalWidth||90));A.me.x=A.W*.25;A.me.y=A.H-9-g*.12;A.foe.x=A.W*.74;A.foe.y=A.H-26-g*.22;if(A.sup){A.sup.x=A.W*.25-Math.min(62,A.W*.17);A.sup.y=A.me.y-24}}
+  const g=Math.max(0,A.H-188);const nh=A.foe.im.naturalHeight||90,nw=A.foe.im.naturalWidth||90;A.foe.s=Math.min(A.foe.s0,(A.H-40)/nh,A.W*.46/nw);A.me.s=Math.min(A.me.s0,(A.H-30)/(A.me.im.naturalHeight||90),A.W*.46/(A.me.im.naturalWidth||90));A.me.x=A.W*.25;A.me.y=A.H-9-g*.12;A.foe.x=A.W*.74;A.foe.y=A.H-26-g*.22;if(A.sup){const hw=(A.me.im.naturalWidth||90)*A.me.s*.5;A.me.x=A.W*.28;A.sup.x=Math.max(24,A.me.x-hw-10);A.sup.y=A.me.y+3}}
 addEventListener("resize",arenaSize);
 function arenaStart(foe,bgn,boss,sup){
   const cv=$("#bcv");A={cv,c:cv.getContext("2d"),t:0,last:performance.now(),tw:[],ps:[],over:[],back:[],txt:[],shake:0,dark:0,flash:0,fcol:"#fff",zoom:1,zx:0,zy:0,spd:1,bg:bgimg(bgn),st,
@@ -77,7 +77,7 @@ function render(){
   c.fillStyle="#141a3c";c.globalAlpha=.16;c.fillRect(-20,-20,W+40,H+40);c.globalAlpha=1;
   if(A.dark>0){c.globalAlpha=A.dark;c.fillStyle="#0b0a24";c.fillRect(-60,-60,W+120,H+120);c.globalAlpha=1}
   A.back.forEach(o=>{c.save();o.f(c,o.t/o.d);c.restore()});
-  if(A.sup)drawA(c,A.sup);const foeFront=A.foe.dx<-30;(foeFront?[A.me,A.foe]:[A.foe,A.me]).forEach(a=>drawA(c,a));c.globalAlpha=1;
+  const foeFront=A.foe.dx<-30;(foeFront?[A.me,A.foe]:[A.foe,A.me]).forEach(a=>drawA(c,a));if(A.sup)drawA(c,A.sup);c.globalAlpha=1;
   A.ps.forEach(p=>drawP(c,p));c.globalAlpha=1;
   A.over.forEach(o=>{c.save();o.f(c,o.t/o.d);c.restore()});
   // くうきの つぶ
@@ -163,7 +163,7 @@ async function melt(b){const z=mid(b),h=hOf(b);for(let i=0;i<4;i++){b.fl=1.2;awa
 let TW=null; // ことだまタワー
 const hearts=(n,m=3)=>[...Array(m)].map((_,i)=>img("red_heart",i<n?"":"off")).join("");
 function battle(o){
-  scene="battle";busy=false;const boss=o.t==="B",foe=o.foe,lv=o.lv,mh=maxHp(),eh=boss?5:o.t==="R"?4:3,sup=S.sup&&S.friends.includes(S.sup)?S.sup:null;bgm(boss||o.t==="R"?"boss":"battle");
+  scene="battle";busy=false;const boss=o.t==="B",foe=o.foe,lv=o.lv,mh=maxHp(),eh=boss?5:o.t==="R"?4:3,sup=(fixTeam(),S.sup);bgm(boss||o.t==="R"?"boss":"battle");
   B={o,foe,lv,eh,eh0:eh,ph:o.t==="T"?TW.ph:mh,mh,n:R(0,1),lock:true,gauge:0,combo:0,best:0,sup,supUsed:!sup,guard:false,arm:false};const b=B;
   bar(`${boss?"ボスバトル！":o.t==="g"?"ケシケシだんと しょうぶ！":o.t==="R"?"シロと しょうぶ！":o.t==="T"?`ことだまタワー ${TW.f}かい`:"バトル！"} ${"★".repeat(lv)+"☆".repeat(3-lv)}`,[["← にげる",()=>{A=null;if(o.t==="T"){towerEnd();return}F.safe=6;stage()}]]);
   view.innerHTML=`<div id="battle"><div id="arena"><canvas id="bcv"></canvas><div id="combo"></div></div>
@@ -244,7 +244,7 @@ function win(){
   const lines=[T.won(foe)];
   if(o.t==="g")lines.push(T.gruntEnd);
   if(isNew){lines.push(T.friend(foe));if(!S.supTip){S.supTip=1;lines.push(T.supTip)}}
-  if(!S.sup)S.sup=foe;
+  if(!S.sup&&!same(foe,me()))S.sup=foe;
   if(lvOf()>lv0){lines.push(T.up);if(maxHp()>hp0)lines.push(T.heart)}save();
   $("#q").innerHTML=`<h2 class="gain">${img("it_coin")} ＋${coin}　　⭐ けいけん ＋${boss?3:o.t==="R"?2:1}</h2>`;$("#choices").innerHTML="";
   let next=stage;if(boss)next=()=>bossEnd(st,first);else if(o.t==="R")next=()=>{stage();talk(STORY.rivalEnd[st],"p_shiro")};else if(F.wins>=3&&!F.sh)next=()=>{stage();rival()};

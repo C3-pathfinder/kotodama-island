@@ -36,12 +36,12 @@ kantera:{n:"カンテラ丸",w:"ぴかぴかビーム",d:"こうらに あかり
 kantera2:{n:"トウダイ丸",w:"とうだいフラッシュ",d:"うみの みちを てらす おおガメ"},
 dongura:{n:"ドングラ",w:"ころころドリル",d:"せなかで どんぐりを そだてる"},
 dongura2:{n:"ドングリオー",w:"どんぐりメテオ",d:"おおきな きを せおう もりの ぬし"},
-bean:{n:"ピヨタマ",d:"タマゴの カラが おようふく"},pot:{n:"ニャンゴロ",d:"おちゃわんが ベッドの ネコ"},robo:{n:"ガラクタン",d:"がらくたから うまれた ロボット"},
-mush:{n:"フクロン",d:"ほんが だいすきな フクロウ"},leaf:{n:"ハバチン",d:"はっぱの はねで とぶ ハチ"},tree:{n:"ネボグマ",d:"まるたの うえで ねぼう"},
-shell:{n:"チョキガニン",d:"じゃんけんは いつも チョキ"},jelly:{n:"クラゲンチョ",d:"うみの なかを ふわふわ"},whale:{n:"ザブクジラ",d:"ヤシの きの しまが おうち"},
-rock:{n:"ドスコイノシ",d:"いわの せなかで まっすぐ はしる"},match:{n:"コウモリン",d:"ほのおいろの はねで とぶ"},hippo:{n:"モクドラゴ",d:"かざんに すむ りゅう"},
-crumb:{n:"オバケシ",d:"くしゃくしゃの かみの おばけ"},ink:{n:"ピコピコン",d:"そらから きた ふしぎな こ"},rabbit:{n:"ピョンタロ",d:"よつばが だいすきな ウサギ"},frog:{n:"ゲコスケ",d:"うたが だいすきな カエル"},squirrel:{n:"ドングリス",d:"どんぐりを あつめる リス"},fox:{n:"コンキチ",d:"いたずらずきな キツネ"},penguin:{n:"ペタペン",d:"マフラーが じまんの ペンギン"},octo:{n:"スミタコン",d:"8ぽんあしで おどる タコ"},dino:{n:"クビナガン",d:"とおくまで みえる きょうりゅう"},kaba:{n:"カバドッシ",d:"どっしり ちからもち"},uni:{n:"キラコーン",d:"すいしょうの つのが ひかる シカ"},squid:{n:"イカスミン",d:"とんがりぼうしの らくがきイカ"},
-king:{n:"ケシキング",d:"ケシケシだんの おうさま"},hero:{n:"きみ"}};
+bean:{n:"ピヨタマ",w:"ぴよぴよアタック",d:"タマゴの カラが おようふく"},pot:{n:"ニャンゴロ",w:"にゃんにゃんクロー",d:"おちゃわんが ベッドの ネコ"},robo:{n:"ガラクタン",w:"がらくたレーザー",d:"がらくたから うまれた ロボット"},
+mush:{n:"フクロン",w:"ほしぞらマジック",d:"ほんが だいすきな フクロウ"},leaf:{n:"ハバチン",w:"ちくちくニードル",d:"はっぱの はねで とぶ ハチ"},tree:{n:"ネボグマ",w:"どしーんスタンプ",d:"まるたの うえで ねぼう"},
+shell:{n:"チョキガニン",w:"ちょきちょきカット",d:"じゃんけんは いつも チョキ"},jelly:{n:"クラゲンチョ",w:"びりびりボルト",d:"うみの なかを ふわふわ"},whale:{n:"ザブクジラ",w:"ざぶーんウェーブ",d:"ヤシの きの しまが おうち"},
+rock:{n:"ドスコイノシ",w:"まっすぐダッシュ",d:"いわの せなかで まっすぐ はしる"},match:{n:"コウモリン",w:"めらめらファイア",d:"ほのおいろの はねで とぶ"},hippo:{n:"モクドラゴ",w:"もくもくブレス",d:"かざんに すむ りゅう"},
+crumb:{n:"オバケシ",w:"ひゅーどろマジック",d:"くしゃくしゃの かみの おばけ"},ink:{n:"ピコピコン",w:"ピコピコレーザー",d:"そらから きた ふしぎな こ"},rabbit:{n:"ピョンタロ",w:"よつばトルネード",d:"よつばが だいすきな ウサギ"},frog:{n:"ゲコスケ",w:"けろけろソング",d:"うたが だいすきな カエル"},squirrel:{n:"ドングリス",w:"ころりんナッツ",d:"どんぐりを あつめる リス"},fox:{n:"コンキチ",w:"こんこんスラッシュ",d:"いたずらずきな キツネ"},penguin:{n:"ペタペン",w:"ひえひえアイス",d:"マフラーが じまんの ペンギン"},octo:{n:"スミタコン",w:"ぴゅーぴゅーウォーター",d:"8ぽんあしで おどる タコ"},dino:{n:"クビナガン",w:"のっしのっしプレス",d:"とおくまで みえる きょうりゅう"},kaba:{n:"カバドッシ",w:"どっしりアタック",d:"どっしり ちからもち"},uni:{n:"キラコーン",w:"きらきらクリスタル",d:"すいしょうの つのが ひかる シカ"},squid:{n:"イカスミン",w:"ぺたぺたインク",d:"とんがりぼうしの らくがきイカ"},
+king:{n:"ケシキング",w:"おうさまイレイサー",d:"ケシケシだんの おうさま"},hero:{n:"きみ"}};
 const PARTNERS=["mokorin","kantera","dongura"];
 const src=n=>n.startsWith("p_")?`assets/px/p/${n}.png`:n.startsWith("c_")?`assets/px/c/${n.slice(2)}.png`:`assets/px/i/${n==="berry"?"it_berry":n}.png`;
 const img=(n,cls="",attr="")=>n.startsWith("c_")?`<span class="chr ${cls}" style="background-image:url(${src(n)})"></span>`:`<img src="${src(n)}" class="${cls}" alt="${MON[n]?MON[n].n:""}" draggable="false" ${attr}>`;
@@ -49,12 +49,12 @@ const im=(n,x,y,s,cls="")=>`<image href="${src(n)}" x="${x}" y="${y}" width="${s
 
 /* ===== ほぞん・おと・こえ ===== */
 const KEY="kotodama-save";
-const fresh=()=>({partner:null,cleared:0,friends:[],field:{},evo:false,berry:1,lens:1,bell:1,coin:0,sup:null,exp:0,review:[],mode:"tap",sound:true,voice:true});
+const fresh=()=>({partner:null,cleared:0,friends:[],field:{},evo:false,berry:1,lens:1,bell:1,coin:0,sup:null,fight:null,exp:0,review:[],mode:"tap",sound:true,voice:true});
 let S=fresh();
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"));S.review=S.review.filter(q=>q.lv)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const lvOf=()=>1+Math.floor((S.exp||0)/3),maxHp=()=>3+(lvOf()>=5)+(lvOf()>=10);
-const EVO=7,me=()=>S.partner&&S.evo?S.partner+"2":S.partner; // レベル7で あいぼうが しんか
+const EVO=7,me=()=>S.fight&&own(S.fight)?S.fight:S.partner&&S.evo?S.partner+"2":S.partner; // バトルに でる モンスター（レベル7で あいぼうが しんか）
 const SFX={};function sfx(n){if(!S.sound)return;const a=SFX[n]||(SFX[n]=new Audio(`assets/px/s/${n}.mp3`));a.currentTime=0;a.play().catch(()=>{})}
 const beep=()=>sfx("ok");
 const music=new Audio();music.loop=true;let tune="";
@@ -74,6 +74,8 @@ const T={ // うごく ぶんしょう（おんせいも ここから つくる�
   join:p=>`${MON[p].n}が あいぼうに なった！ よろしくね！`,
   hit:p=>`せいかい！ ${MON[p].n}の ${MON[p].w}！`,
   miss:a=>`おしい！ こたえは、${a}。`,
+  fightSet:p=>`${MON[p].n}が バトルに でるよ！`,
+  team:"バトルに でる？ それとも、おうえんする？",
   tired:p=>`${MON[p].n}は つかれちゃった。でも だいじょうぶ、すこし やすめば げんきに なるよ！`,
   again:"もういっかい ちょうせんだ！",
   won:f=>`やった！ ${MON[f].n}に かった！`,
@@ -182,11 +184,11 @@ function opening(){chain(STORY.op,choose)}
 function choose(){
   scene="choose";bar("あいぼうを えらぼう");
   view.innerHTML=`<div class="center"><h2 class="white">だれと いく？</h2><div class="row">${PARTNERS.map(p=>`<button class="card" data-p="${p}">${img(S.evo?p+"2":p,"bob")}<b>${MON[S.evo?p+"2":p].n}</b><small>${MON[S.evo?p+"2":p].d}</small></button>`).join("")}</div></div>`;
-  view.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{S.partner=b.dataset.p;[S.partner,me()].forEach(p=>S.friends.includes(p)||S.friends.push(p));save();beep([520,660,780,1040]);const f=!S.met;S.met=1;save();talk(f?[T.join(me()),...STORY.first]:[T.join(me())],me(),world)});
+  view.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{S.partner=b.dataset.p;S.fight=null;[S.partner,me()].forEach(p=>S.friends.includes(p)||S.friends.push(p));save();beep([520,660,780,1040]);const f=!S.met;S.met=1;save();talk(f?[T.join(me()),...STORY.first]:[T.join(me())],me(),world)});
 }
 function world(){
   if(F&&scene==="map")saveField();scene="world";B=null;bgm("title");
-  bar("ことだま島 ちず",[["📖 ずかん",dex],["🤝 あいぼう",choose],["🔄 さいしょから",askReset]]);
+  bar("ことだま島 ちず",[["🤝 なかま",()=>dex()],["🔄 さいしょから",askReset]]);
   const lt=["ケシくんへ","いつも いっしょに あそんでくれて ありがとう。","もじが よめなくても、だいじょうぶ。","わたしが おしえて あげるから、","あした がっこうで まってるね。コトより"];
   view.innerHTML=`<div id="world"><img id="wmap" src="assets/px/bg/world.webp" alt=""><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${STAGES.map(s=>s.pos.join()).join(" ")}" fill="none" stroke="#fff8e0" stroke-width="5" vector-effect="non-scaling-stroke" stroke-dasharray="1 13" stroke-linecap="round"/></svg>
   <div id="purse">${img("it_coin")} ${S.coin||0}</div>
@@ -196,19 +198,31 @@ function world(){
   if($("#tw"))$("#tw").onclick=tower;if($("#letter"))$("#letter").onclick=()=>{$("#atext").innerHTML=`<span class="paper">${lt.map((x,i)=>i<S.cleared?x:"？？？？？？").join("<br>")}</span>`;busy=true;sfx("ok");$("#abtns").innerHTML="";const b=document.createElement("button");b.className="main";b.textContent="とじる";b.onclick=()=>{$("#ask").classList.remove("on");busy=false};$("#abtns").append(b);$("#ask").classList.add("on")};
   view.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const n=+b.dataset.s,first=!(S.field||{})[n];sfx("ok");enter(n);if(first)talk(STAGES[n].intro,me(),saveField)});
 }
-function dex(){
-  scene="dex";const ids=Object.keys(MON).filter(m=>m!=="hero"),n=ids.filter(m=>S.friends.includes(m)).length;
-  bar(`ずかん ${n} / ${ids.length}`,[["← もどる",world]]);
-  view.innerHTML=`<p class="white tip">カードを タップすると、バトルの おうえんに えらべるよ</p><div class="row dex">${ids.map(m=>{const h=S.friends.includes(m),on=S.sup===m;return`<button class="card ${h?"":"unknown"} ${on?"on":""}" data-m="${m}" ${h?"":"disabled"}><img src="${src(m)}" alt=""><b>${h?MON[m].n:"？？？"}</b><small>${h?MON[m].d:""}</small>${h?`<em class="r-${roleOf(m)}">${on?"★ ":""}${ROLEN[roleOf(m)]}</em>`:""}</button>`}).join("")}</div>`;
-  view.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{S.sup=b.dataset.m;save();sfx("chest");const y=view.scrollTop;dex();view.scrollTop=y;say(T.supSet(S.sup))});
+function dex(back=world){ // なかま と ずかん: バトルに だす 1ぴき と、おうえんの 1ぴき を えらぶ
+  if(scene==="map")saveField();scene="dex";fixTeam();const ids=Object.keys(MON).filter(m=>m!=="hero"),n=ids.filter(own).length,f=me(),u=S.sup;
+  bar(`なかま ${n} / ${ids.length}`,[["← もどる",back]]);
+  const slot=(m,c,t)=>`<div class="slot ${c}"><em>${t}</em>${m?`<img src="${src(m)}" alt="">`:"<i>？</i>"}<div><b>${m?MON[m].n:"まだ いないよ"}</b><small>${m?(c==="sf"?"ワザ： "+MON[m].w:"とくい： "+ROLEN[roleOf(m)]):"なかまを ふやそう"}</small></div></div>`;
+  view.innerHTML=`<div id="team">${slot(f,"sf","⚔️ バトル")}${slot(u,"su","📣 おうえん")}</div><p class="white tip">カードを タップして、バトルに だす なかまと、おうえんする なかまを えらぼう</p><div class="row dex">${ids.map(m=>{const h=own(m),k=m===f?"onf":m===u?"on":"";return`<button class="card ${h?"":"unknown"} ${k}" data-m="${m}" ${h?"":"disabled"}><img src="${src(m)}" alt=""><b>${h?MON[m].n:"？？？"}</b><small>${h?MON[m].d:""}</small>${h?`<em class="r-${roleOf(m)}">${ROLEN[roleOf(m)]}</em>`:""}${k?`<span class="mark">${k==="onf"?"⚔️ バトル":"📣 おうえん"}</span>`:""}</button>`}).join("")}</div>`;
+  const redo=t=>{save();sfx("chest");const y=view.scrollTop;dex(back);view.scrollTop=y;say(t)};
+  view.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{const m=b.dataset.m,o=[];
+    if(m!==f)o.push(["⚔️ バトルに だす",()=>{setFight(m);redo(T.fightSet(m))},true]);
+    if(m!==u&&(!same(m,f)||u&&!same(u,m)))o.push(["📣 おうえんに する",()=>{setSup(m);redo(T.supSet(m))},m===f]);
+    if(!o.length)return say(T.fightSet(m));
+    choice(T.team,[...o,["やめる"]]);$("#atext").innerHTML=`<img class="face" src="${src(m)}" alt=""><span><b>${MON[m].n}</b><br>${T.team}</span>`});
 }
+/* バトルと おうえんに おなじ モンスターは だせない（しんかまえ・しんかごも おなじ） */
+const baseOf=m=>m?m.replace(/2$/,""):"",same=(a,b)=>!!a&&!!b&&baseOf(a)===baseOf(b);
+const own=m=>S.friends.includes(m)||PARTNERS.includes(m)||S.evo&&PARTNERS.includes(baseOf(m));
+function setFight(m){const old=me();S.fight=m;if(PARTNERS.includes(baseOf(m)))S.partner=baseOf(m);if(same(S.sup,m))S.sup=same(old,m)?null:old}
+function setSup(m){if(same(m,me())&&S.sup)setFight(S.sup);S.sup=m}
+function fixTeam(){if(S.sup&&(!own(S.sup)||same(S.sup,me())))S.sup=S.friends.find(m=>!same(m,me()))||null}
 
 /* ===== しんか ===== */
 function evolve(next){ // しんかの ばめん
   const p=S.partner;scene="evo";B=null;bar("しんか！");
   view.innerHTML=`<div class="center"><div id="evo"><i></i>${img(p,"from")}${img(p+"2","to")}</div></div>`;
   talk([T.glow(p)],p,()=>{busy=true;$("#evo").classList.add("go");sfx("magic");
-    setTimeout(()=>{$("#evo").className="done";S.evo=true;S.friends.includes(p+"2")||S.friends.push(p+"2");save();sfx("clear");talk([T.evo(p)],p+"2",next)},4200)});
+    setTimeout(()=>{$("#evo").className="done";S.evo=true;if(S.fight===p)S.fight=p+"2";if(S.sup===p)S.sup=p+"2";S.friends.includes(p+"2")||S.friends.push(p+"2");save();sfx("clear");talk([T.evo(p)],p+"2",next)},4200)});
 }
 const KEYS={ArrowDown:0,ArrowUp:1,ArrowLeft:2,ArrowRight:3,s:0,w:1,a:2,d:3};
 addEventListener("keydown",e=>{

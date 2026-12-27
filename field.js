@@ -199,7 +199,7 @@ function enter(n,restart){
   [me(),...STAGES[n].foes].forEach(bimg);["bg"+n,"bg"+n+"b"].forEach(bgimg);stage()}
 function stage(){
   scene="map";B=null;keys=[];const s=STAGES[st];bgm("s"+st);
-  bar(`${st+1}. ${s.name}`,[["🗺 ちず",world],["🔄 やりなおす",askRestart],[S.mode==="tap"?"👆 タップ":"🎮 じゅうじキー",()=>{S.mode=S.mode==="tap"?"pad":"tap";F.path=[];save();stage()}]]);
+  bar(`${st+1}. ${s.name}`,[["🗺 ちず",world],["🤝 なかま",()=>{if(!busy)dex(stage)}],["🔄 やりなおす",askRestart],[S.mode==="tap"?"👆 タップ":"🎮 じゅうじキー",()=>{S.mode=S.mode==="tap"?"pad":"tap";F.path=[];save();stage()}]]);
   view.innerHTML=`<div id="fieldwrap"><canvas id="cv"></canvas><div id="goal"></div><div id="place">${s.name}</div>${S.mode==="pad"?'<div id="pad"><button data-d="1" aria-label="うえ">▲</button><button data-d="2" aria-label="ひだり">◀</button><button data-d="3" aria-label="みぎ">▶</button><button data-d="0" aria-label="した">▼</button></div>':""}</div>`;
   cvs=$("#cv");ctx=cvs.getContext("2d");resize();goal();
   if(S.mode==="tap")cvs.onpointerdown=e=>{const r=cvs.getBoundingClientRect();tapTo(Math.floor(((e.clientX-r.left)/SC+camX)/TS),Math.floor(((e.clientY-r.top)/SC+camY)/TS))};
