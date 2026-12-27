@@ -55,7 +55,7 @@ try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"));S.review=S.re
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const lvOf=()=>1+Math.floor((S.exp||0)/3),maxHp=()=>3+(lvOf()>=5)+(lvOf()>=10);
 const EVO=7,me=()=>S.fight&&own(S.fight)?S.fight:S.partner&&S.evo?S.partner+"2":S.partner; // バトルに でる モンスター（レベル7で あいぼうが しんか）
-const SFX={};function sfx(n){if(!S.sound)return;const a=SFX[n]||(SFX[n]=new Audio(`assets/px/s/${n}.mp3`));a.currentTime=0;a.play().catch(()=>{})}
+const SFX={};function sfx(n){if(!S.sound)return;const a=SFX[n]||(SFX[n]=new Audio(`assets/px/s/${n}.mp3?v=2`));a.currentTime=0;a.play().catch(()=>{})}
 const beep=()=>sfx("ok");
 const music=new Audio();music.loop=true;let tune="";
 function bgm(n){if(n!==undefined&&n!==tune){tune=n;music.src=`assets/px/b/${n}.mp3`}if(S.sound&&tune)music.play().catch(()=>{});else music.pause()}
@@ -162,7 +162,7 @@ function talk(lines,face,done){ // lines: ことば または [だれ, ことば
   const show=()=>{const l=lines[i],w=Array.isArray(l)?l[0]:null,W=w&&WHO[w],fc=w===null?face:W?W[1]:w,nm=W?W[0]:MON[fc]?MON[fc].n:"";full=w===null?l:l[1];
     $("#dface").innerHTML=fc?img(fc,fc.startsWith("p_")?"port":"bob"):"";$("#dname").textContent=nm;$("#dname").style.display=nm?"":"none";
     const e=$("#dtext");e.textContent=full;say(full);clearInterval(tm);let n=0;const c=[...full];e.innerHTML=`<span></span><span class="hid"></span>`;const[x,y]=e.children;const put=()=>{x.textContent=c.slice(0,n).join("");y.textContent=c.slice(n).join("")};put();tm=setInterval(()=>{n+=1;put();if(n>=c.length)clearInterval(tm)},34);show.more=()=>n<c.length&&(n=c.length,put(),clearInterval(tm),true)};
-  $("#dnext").onclick=()=>{if(!window.TESTSPD&&show.more())return;clearInterval(tm);beep();if(++i<lines.length)show();else{$("#dnext").onclick=null;d.classList.remove("on");busy=false;say("");done&&done()}};
+  $("#dnext").onclick=()=>{if(!window.TESTSPD&&show.more())return;clearInterval(tm);lines[i+1]===T.up?sfx("level"):beep();if(++i<lines.length)show();else{$("#dnext").onclick=null;d.classList.remove("on");busy=false;say("");done&&done()}};
   d.classList.add("on");show();$("#dnext").focus();
 }
 function choice(text,opts){ // opts: [ことば, うごき, めだたせる]
